@@ -24,7 +24,7 @@ export function createResponsesCall(
   const result = streamText({
     model: provider.responses(config.model),
     messages,
-    instructions,
+    ...(instructions ? { instructions } : {}),
     abortSignal: request.signal,
     providerOptions: {
       openai: {
