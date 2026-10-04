@@ -21,7 +21,8 @@ What the user currently sees on screen (simulated data): ${context || "n/a"}`;
         const call = createResponsesCall(
           request,
           { baseURL: "https://ai.gateway.lovable.dev/v1", apiKey, model: "openai/gpt-6-astra" },
-          [{ role: "system", content: system }, ...modelMessages],
+          modelMessages,
+          system,
         );
         return call.response();
       },

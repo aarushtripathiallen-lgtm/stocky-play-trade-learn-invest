@@ -64,7 +64,7 @@ export function Charts({ onContext }: { onContext: (c: string) => void }) {
               <AreaChart data={live}>
                 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--primary)" stopOpacity={0.4} /><stop offset="1" stopColor="var(--primary)" stopOpacity={0} /></linearGradient></defs>
                 <XAxis dataKey="t" hide /><YAxis domain={["auto", "auto"]} orientation="right" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} width={60} />
-                <Tooltip {...tip} formatter={(v: number) => v?.toFixed(2)} />
+                <Tooltip {...tip} formatter={(v) => Number(v).toFixed(2)} />
                 <Area dataKey="close" stroke="var(--primary)" strokeWidth={2} fill="url(#g)" isAnimationActive={false} />
                 {ind.MA && <Area dataKey="ma20" stroke="var(--chart-3)" fill="none" strokeWidth={1.5} dot={false} isAnimationActive={false} />}
                 {ind.MA && <Area dataKey="ma50" stroke="var(--chart-4)" fill="none" strokeWidth={1.5} dot={false} isAnimationActive={false} />}

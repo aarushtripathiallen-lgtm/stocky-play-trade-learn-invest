@@ -39,8 +39,8 @@ export function Sandbox() {
     if (side === "SELL" && (!pos || pos.qty < qty)) return setMsg("You don't hold enough shares.");
     const positions = { ...s.positions };
     if (side === "BUY") positions[sym] = { qty: (pos?.qty ?? 0) + qty, cost: ((pos?.cost ?? 0) * (pos?.qty ?? 0) + cost) / ((pos?.qty ?? 0) + qty) };
-    else if (pos.qty === qty) delete positions[sym];
-    else positions[sym] = { ...pos, qty: pos.qty - qty };
+    else if (pos!.qty === qty) delete positions[sym];
+    else positions[sym] = { cost: pos!.cost, qty: pos!.qty - qty };
     setS({ ...s, cash: s.cash + (side === "BUY" ? -cost : cost), positions, log: [`${side} ${qty} ${sym} @ ${p.toFixed(2)}`, ...s.log].slice(0, 6) });
     setMsg(`${side === "BUY" ? "Bought" : "Sold"} ${qty} ${sym} — risk-free!`);
   };
@@ -81,14 +81,14 @@ export function Sandbox() {
               <AreaChart data={s.history.map((v, i) => ({ i, v }))}>
                 <defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--bull)" stopOpacity={0.4} /><stop offset="1" stopColor="var(--bull)" stopOpacity={0} /></linearGradient></defs>
                 <YAxis domain={["auto", "auto"]} orientation="right" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} width={70} />
-                <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }} formatter={(v: number) => fmt(v)} labelFormatter={() => ""} />
+                <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }} formatter={(v) => fmt(Number(v))} labelFormatter={() => ""} />
                 <Area dataKey="v" stroke="var(--bull)" strokeWidth={2} fill="url(#eq)" isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="h-44">
-              <ResponsiveContainer><PieChart><Pie data={pie} dataKey="value" innerRadius={45} outerRadius={70} stroke="none">{pie.map((_, i) => <Cell key={i} fill={COLORS[i % 5]} />)}</Pie><Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }} formatter={(v: number) => fmt(v)} /></PieChart></ResponsiveContainer>
+              <ResponsiveContainer><PieChart><Pie data={pie} dataKey="value" innerRadius={45} outerRadius={70} stroke="none">{pie.map((_, i) => <Cell key={i} fill={COLORS[i % 5]} />)}</Pie><Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }} formatter={(v) => fmt(Number(v))} /></PieChart></ResponsiveContainer>
             </div>
             <div className="space-y-2 text-sm">
               <div className="text-xs text-muted-foreground">Asset allocation</div>
