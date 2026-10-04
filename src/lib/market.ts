@@ -64,25 +64,25 @@ export function makeSeries(symbol: string, start: number, tf: string): Candle[] 
     p *= 1 + (rnd() - 0.48) * vol * 2;
     closes.push(p);
   }
-  const scale = start / closes[n - 1];
+  const scale = start / closes[n - 1]!;
   const c = closes.map((x) => x * scale);
   const ema = (k: number) => {
     const a = 2 / (k + 1);
     const out: number[] = [];
-    c.forEach((x, i) => out.push(i ? x * a + out[i - 1] * (1 - a) : x));
+    c.forEach((x, i) => out.push(i ? x * a + out[i - 1]! * (1 - a) : x));
     return out;
   };
   const e12 = ema(12), e26 = ema(26);
-  const macd = c.map((_, i) => e12[i] - e26[i]);
+  const macd = c.map((_, i) => e12[i]! - e26[i]!);
   const sig: number[] = [];
-  macd.forEach((x, i) => sig.push(i ? x * 0.2 + sig[i - 1] * 0.8 : x));
+  macd.forEach((x, i) => sig.push(i ? x * 0.2 + sig[i - 1]! * 0.8 : x));
   return c.map((close, i) => {
     const avg = (k: number) => (i >= k - 1 ? c.slice(i - k + 1, i + 1).reduce((a, b) => a + b, 0) / k : undefined);
     let rsi: number | undefined;
     if (i >= 14) {
       let g = 0, l = 0;
       for (let j = i - 13; j <= i; j++) {
-        const d = c[j] - c[j - 1];
+        const d = c[j]! - c[j - 1]!;
         d > 0 ? (g += d) : (l -= d);
       }
       rsi = 100 - 100 / (1 + g / (l || 1e-9));
