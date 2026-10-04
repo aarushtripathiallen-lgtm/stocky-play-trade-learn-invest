@@ -4,6 +4,7 @@ import { Footer, Hero, Impact, Nav, NewsHub, Testimonials, Ticker } from "@/comp
 import { Charts } from "@/components/stocky/Charts";
 import { Sandbox } from "@/components/stocky/Sandbox";
 import { Tutor } from "@/components/stocky/Tutor";
+import { SplashIntro } from "@/components/stocky/SplashIntro";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,6 +24,7 @@ function Index() {
   const [context, setContext] = useState("");
   return (
     <main>
+      <SplashIntro />
       <Nav />
       <Hero />
       <Ticker />

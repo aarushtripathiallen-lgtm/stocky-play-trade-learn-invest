@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep financial-topic enforcement in the shared guardrail module and apply it in both the chat client and server endpoint, so direct requests cannot bypass the tutor scope.
