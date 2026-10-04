@@ -88,12 +88,12 @@ export function Sandbox() {
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="h-44">
-              <ResponsiveContainer><PieChart><Pie data={pie} dataKey="value" innerRadius={45} outerRadius={70} stroke="none">{pie.map((_, i) => <Cell key={i} fill={COLORS[i % 5]} />)}</Pie><Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }} formatter={(v) => fmt(Number(v))} /></PieChart></ResponsiveContainer>
+              <ResponsiveContainer><PieChart><Pie data={pie} dataKey="value" innerRadius={45} outerRadius={70} stroke="none">{pie.map((_, i) => <Cell key={i} fill={COLORS[i % 5]!} />)}</Pie><Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }} formatter={(v) => fmt(Number(v))} /></PieChart></ResponsiveContainer>
             </div>
             <div className="space-y-2 text-sm">
               <div className="text-xs text-muted-foreground">Asset allocation</div>
               {pie.map((p, i) => (
-                <div key={p.name} className="flex items-center justify-between font-mono"><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: COLORS[i % 5] }} />{p.name}</span><span>{((p.value / equity) * 100).toFixed(1)}%</span></div>
+                <div key={p.name} className="flex items-center justify-between font-mono"><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: COLORS[i % 5]! }} />{p.name}</span><span>{((p.value / equity) * 100).toFixed(1)}%</span></div>
               ))}
             </div>
           </div>
