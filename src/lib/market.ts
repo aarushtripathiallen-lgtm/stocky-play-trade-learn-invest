@@ -1,0 +1,101 @@
+import { useEffect, useState } from "react";
+
+export type Quote = { symbol: string; name: string; exchange: string; region: Region; price: number; change: number };
+export type Region = "US" | "Europe" | "Asia-Pacific" | "Emerging";
+
+export const UNIVERSE: Omit<Quote, "change">[] = [
+  { symbol: "AAPL", name: "Apple Inc.", exchange: "NASDAQ", region: "US", price: 228.4 },
+  { symbol: "MSFT", name: "Microsoft", exchange: "NASDAQ", region: "US", price: 441.2 },
+  { symbol: "NVDA", name: "NVIDIA", exchange: "NASDAQ", region: "US", price: 132.8 },
+  { symbol: "JPM", name: "JPMorgan Chase", exchange: "NYSE", region: "US", price: 214.6 },
+  { symbol: "HSBA", name: "HSBC Holdings", exchange: "LSE", region: "Europe", price: 7.12 },
+  { symbol: "SHEL", name: "Shell plc", exchange: "LSE", region: "Europe", price: 26.4 },
+  { symbol: "ASML", name: "ASML Holding", exchange: "Euronext", region: "Europe", price: 702.5 },
+  { symbol: "MC", name: "LVMH", exchange: "Euronext", region: "Europe", price: 642.3 },
+  { symbol: "7203", name: "Toyota Motor", exchange: "TSE", region: "Asia-Pacific", price: 2715 },
+  { symbol: "6758", name: "Sony Group", exchange: "TSE", region: "Asia-Pacific", price: 3120 },
+  { symbol: "RELIANCE", name: "Reliance Industries", exchange: "NSE", region: "Emerging", price: 2945 },
+  { symbol: "TCS", name: "Tata Consultancy", exchange: "BSE", region: "Emerging", price: 4210 },
+  { symbol: "INFY", name: "Infosys", exchange: "NSE", region: "Emerging", price: 1876 },
+];
+
+export const INDICES = [
+  { symbol: "S&P 500", exchange: "NYSE", price: 5842.1 },
+  { symbol: "NASDAQ", exchange: "NASDAQ", price: 18_420.5 },
+  { symbol: "FTSE 100", exchange: "LSE", price: 8_264.3 },
+  { symbol: "NIKKEI 225", exchange: "TSE", price: 38_912.7 },
+  { symbol: "EURO STOXX 50", exchange: "Euronext", price: 4_978.2 },
+  { symbol: "NIFTY 50", exchange: "NSE", price: 25_812.4 },
+  { symbol: "SENSEX", exchange: "BSE", price: 84_266.9 },
+];
+
+function seeded(seed: number) {
+  let s = seed;
+  return () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+}
+
+/** Simulated live quotes: deterministic on first render, then random-walk every 2s. */
+export function useLiveQuotes<T extends { symbol: string; price: number }>(base: T[]) {
+  const [quotes, setQuotes] = useState(() => base.map((q) => ({ ...q, base: q.price, change: 0 })));
+  useEffect(() => {
+    const id = setInterval(() => {
+      setQuotes((prev) =>
+        prev.map((q) => {
+          const price = q.price * (1 + (Math.random() - 0.495) * 0.004);
+          return { ...q, price, change: ((price - q.base) / q.base) * 100 };
+        }),
+      );
+    }, 2000);
+    return () => clearInterval(id);
+  }, []);
+  return quotes;
+}
+
+export type Candle = { t: string; close: number; ma20?: number; ma50?: number; rsi?: number; macd?: number; signal?: number };
+const POINTS: Record<string, number> = { "1D": 78, "1W": 70, "1M": 90, "1Y": 252 };
+
+export function makeSeries(symbol: string, start: number, tf: string): Candle[] {
+  const rnd = seeded([...symbol + tf].reduce((a, c) => a + c.charCodeAt(0), 0));
+  const n = POINTS[tf] ?? 90;
+  const vol = tf === "1D" ? 0.003 : tf === "1Y" ? 0.018 : 0.01;
+  const closes: number[] = [];
+  let p = start * (0.85 + rnd() * 0.1);
+  for (let i = 0; i < n; i++) {
+    p *= 1 + (rnd() - 0.48) * vol * 2;
+    closes.push(p);
+  }
+  const scale = start / closes[n - 1];
+  const c = closes.map((x) => x * scale);
+  const ema = (k: number) => {
+    const a = 2 / (k + 1);
+    const out: number[] = [];
+    c.forEach((x, i) => out.push(i ? x * a + out[i - 1] * (1 - a) : x));
+    return out;
+  };
+  const e12 = ema(12), e26 = ema(26);
+  const macd = c.map((_, i) => e12[i] - e26[i]);
+  const sig: number[] = [];
+  macd.forEach((x, i) => sig.push(i ? x * 0.2 + sig[i - 1] * 0.8 : x));
+  return c.map((close, i) => {
+    const avg = (k: number) => (i >= k - 1 ? c.slice(i - k + 1, i + 1).reduce((a, b) => a + b, 0) / k : undefined);
+    let rsi: number | undefined;
+    if (i >= 14) {
+      let g = 0, l = 0;
+      for (let j = i - 13; j <= i; j++) {
+        const d = c[j] - c[j - 1];
+        d > 0 ? (g += d) : (l -= d);
+      }
+      rsi = 100 - 100 / (1 + g / (l || 1e-9));
+    }
+    return { t: String(i), close, ma20: avg(20), ma50: avg(50), rsi, macd: macd[i], signal: sig[i] };
+  });
+}
+
+export const NEWS = [
+  { title: "Fed signals patience on rate cuts as inflation cools to 2.4%", source: "Reuters", region: "US", sentiment: "Bullish", impact: 82, tickers: ["SPX", "JPM"] },
+  { title: "NVIDIA unveils next-gen AI accelerator, supply constraints persist", source: "Bloomberg", region: "US", sentiment: "Bullish", impact: 76, tickers: ["NVDA"] },
+  { title: "ECB holds rates; Lagarde warns of slowing eurozone manufacturing", source: "FT", region: "Europe", sentiment: "Bearish", impact: 64, tickers: ["ASML", "MC"] },
+  { title: "Reliance Jio IPO filing expected to draw record retail participation", source: "Economic Times", region: "India", sentiment: "Bullish", impact: 71, tickers: ["RELIANCE"] },
+  { title: "Yen volatility pressures Japanese exporters ahead of BoJ meeting", source: "Nikkei", region: "Japan", sentiment: "Neutral", impact: 48, tickers: ["7203", "6758"] },
+  { title: "Brent crude slides 3% on demand concerns from China", source: "CNBC", region: "Global", sentiment: "Bearish", impact: 58, tickers: ["SHEL"] },
+] as const;
