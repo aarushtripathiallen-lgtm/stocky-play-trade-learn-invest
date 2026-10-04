@@ -51,7 +51,7 @@ export function useLiveQuotes<T extends { symbol: string; price: number }>(base:
   return quotes;
 }
 
-export type Candle = { t: string; close: number; ma20?: number; ma50?: number; rsi?: number; macd?: number; signal?: number };
+export type Candle = { t: string; close: number; ma20: number | undefined; ma50: number | undefined; rsi: number | undefined; macd: number | undefined; signal: number | undefined };
 const POINTS: Record<string, number> = { "1D": 78, "1W": 70, "1M": 90, "1Y": 252 };
 
 export function makeSeries(symbol: string, start: number, tf: string): Candle[] {
