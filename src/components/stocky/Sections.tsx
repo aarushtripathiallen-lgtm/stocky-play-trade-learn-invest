@@ -1,4 +1,5 @@
-import { Activity, ArrowRight, BadgeCheck, Globe2, GraduationCap, LineChart, ShieldCheck, Star, Users } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Activity, ArrowRight, BadgeCheck, CheckCircle2, Globe2, GraduationCap, LineChart, Mail, ShieldCheck, Star, Users } from "lucide-react";
 import { INDICES, NEWS, UNIVERSE, useLiveQuotes } from "@/lib/market";
 
 export function Nav() {
@@ -138,24 +139,72 @@ const REVIEWS = [
   { n: "Aisha Khan", r: "MBA candidate · Dubai", q: "We used Stocky AI for our finance club competition. The equity curve made results easy to compare." },
 ];
 
+type Review = { n: string; r: string; q: string; rating?: number; submitted?: boolean };
+
 export function Testimonials() {
+  const [reviews, setReviews] = useState<Review[]>(REVIEWS);
+  const [rating, setRating] = useState(5);
+  const [submitted, setSubmitted] = useState(false);
+
+  const submitReview = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "").trim();
+    const comment = String(form.get("comment") ?? "").trim();
+    if (!name || !comment) return;
+    setReviews((current) => [{ n: name, r: "Community member", q: comment, rating, submitted: true }, ...current]);
+    event.currentTarget.reset();
+    setRating(5);
+    setSubmitted(true);
+  };
+
   return (
-    <section className="mx-auto max-w-7xl px-6 py-24">
+    <section className="mx-auto max-w-7xl px-6 py-24" aria-labelledby="community-title">
       <SectionHead eyebrow="08 · Community" title="Trusted by Learners Worldwide" />
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {REVIEWS.map((t) => (
-          <figure key={t.n} className="glass p-6">
-            <div className="flex gap-0.5 text-neutral">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}</div>
+        {reviews.map((t, reviewIndex) => (
+          <figure key={`${t.n}-${reviewIndex}`} className="glass p-6 animate-in fade-in duration-500">
+            <div className="flex gap-0.5 text-neutral" aria-label={`${t.rating ?? 5} out of 5 stars`}>{Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-4 w-4 ${i < (t.rating ?? 5) ? "fill-current" : "text-muted"}`} />)}</div>
             <blockquote className="mt-4 text-sm leading-relaxed text-muted-foreground">"{t.q}"</blockquote>
             <figcaption className="mt-5 flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/15 font-semibold text-primary">{t.n.split(" ").map((x) => x[0]).join("")}</span>
               <div>
-                <div className="flex items-center gap-1.5 text-sm font-semibold">{t.n}<BadgeCheck className="h-4 w-4 text-primary" /></div>
-                <div className="text-xs text-muted-foreground">{t.r} · Verified trader</div>
+                <div className="flex items-center gap-1.5 text-sm font-semibold">{t.n}{!t.submitted && <BadgeCheck className="h-4 w-4 text-primary" />}</div>
+                <div className="text-xs text-muted-foreground">{t.r}{!t.submitted && " · Verified trader"}</div>
               </div>
             </figcaption>
           </figure>
         ))}
+      </div>
+      <div className="mt-14 grid items-start gap-10 border-t border-border pt-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">Share your experience</p>
+          <h3 id="community-title" className="mt-3 text-3xl font-bold">Add your voice</h3>
+          <p className="mt-3 max-w-md text-muted-foreground">Tell the Stocky AI community what helped you learn. Your review appears here immediately.</p>
+        </div>
+        <form onSubmit={submitReview} className="glass grid gap-5 p-6 sm:grid-cols-2">
+          <label className="text-sm font-medium">Your name
+            <input name="name" required maxLength={60} placeholder="Name" className="mt-2 w-full rounded-lg border border-input bg-muted px-3 py-2.5 font-normal outline-none focus:border-primary" />
+          </label>
+          <fieldset>
+            <legend className="text-sm font-medium">Your rating</legend>
+            <div className="mt-2 flex h-11 items-center gap-1" aria-label="Select star rating">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <label key={value} className="cursor-pointer p-1" title={`${value} star${value === 1 ? "" : "s"}`}>
+                  <input type="radio" name="rating" value={value} checked={rating === value} onChange={() => setRating(value)} className="sr-only" />
+                  <Star className={`h-6 w-6 transition ${value <= rating ? "fill-current text-neutral" : "text-muted-foreground hover:text-neutral"}`} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="text-sm font-medium sm:col-span-2">Your review
+            <textarea name="comment" required maxLength={500} rows={4} placeholder="What did you learn with Stocky AI?" className="mt-2 w-full resize-none rounded-lg border border-input bg-muted px-3 py-2.5 font-normal outline-none focus:border-primary" />
+          </label>
+          <div className="flex items-center justify-between gap-4 sm:col-span-2">
+            <p className="flex items-center gap-2 text-xs text-bull" role="status">{submitted && <><CheckCircle2 className="h-4 w-4" /> Review added</>}</p>
+            <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:brightness-110">Submit Review</button>
+          </div>
+        </form>
       </div>
     </section>
   );
@@ -168,6 +217,7 @@ export function Footer() {
         <div className="md:col-span-2">
           <div className="flex items-center gap-2 font-mono font-bold tracking-widest"><LineChart className="h-5 w-5 text-primary" />STOCKY<span className="text-primary">AI</span></div>
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">An educational fintech platform advancing UN Sustainable Development Goal 8 through financial literacy.</p>
+          <a href="mailto:aarushtripathi.apsr469@gmail.com" className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:underline"><Mail className="h-4 w-4" />aarushtripathi.apsr469@gmail.com</a>
         </div>
         {[["Platform", ["Markets", "News", "Sandbox"]], ["Company", ["About SDG-8", "Privacy", "Terms"]]].map(([h, ls]) => (
           <div key={h as string}>
@@ -178,7 +228,7 @@ export function Footer() {
       </div>
       <div className="mx-auto max-w-7xl border-t border-border px-6 py-6 text-xs leading-relaxed text-muted-foreground">
         <p><strong className="text-foreground">Risk Disclaimer:</strong> STOCKY AI is an educational simulation. All market data, prices and news shown are simulated or delayed and must not be relied upon for trading. Paper trades involve no real money. Nothing on this platform constitutes investment, legal or tax advice. Investing in securities involves risk, including possible loss of principal. Past performance does not guarantee future results. Consult a licensed financial advisor before making investment decisions.</p>
-        <p className="mt-3">© 2026 STOCKY AI. Academic capstone project. All rights reserved.</p>
+        <p className="mt-3">Designed and Developed by Aarush Tripathi and Team | Stocky AI Capstone Project Aligned with UN SDG-8</p>
       </div>
     </footer>
   );

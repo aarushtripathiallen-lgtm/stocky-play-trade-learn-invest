@@ -3,6 +3,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import ReactMarkdown from "react-markdown";
 import { Bot, Languages, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { FINANCE_ONLY_REFUSAL, isFinanceQuestion } from "@/lib/finance-guardrails";
 
 const KEY = "stocky-tutor-chat-v1";
 const CHIPS = ["Explain P/E Ratio", "What is RSI?", "Analyze current market sentiment", "Explain the chart I'm viewing"];
@@ -25,6 +26,16 @@ export function Tutor({ context }: { context: string }) {
   const busy = status === "submitted" || status === "streaming";
   const send = (text: string) => {
     if (!text.trim() || busy) return;
+    if (!isFinanceQuestion(text)) {
+      const stamp = Date.now();
+      setMessages((current) => [
+        ...current,
+        { id: `local-user-${stamp}`, role: "user", parts: [{ type: "text", text: text.trim() }] },
+        { id: `local-assistant-${stamp}`, role: "assistant", parts: [{ type: "text", text: FINANCE_ONLY_REFUSAL }] },
+      ]);
+      setInput("");
+      return;
+    }
     sendMessage({ text }, { body: { language: lang, context } });
     setInput("");
   };
@@ -48,7 +59,7 @@ export function Tutor({ context }: { context: string }) {
             </div>
           </div>
           <div ref={ref} className="flex-1 space-y-4 overflow-y-auto p-4 text-sm">
-            {messages.length === 0 && <p className="text-muted-foreground">Hi! Ask me about any stock, term or chart on screen. I can answer in {LANGS.length} languages.</p>}
+             {messages.length === 0 && <p className="text-muted-foreground">Hi! Ask me about stocks, trading, investing, economics, or financial literacy. I can answer in {LANGS.length} languages.</p>}
             {messages.map((m) => (
               <div key={m.id} className={m.role === "user" ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-primary-foreground" : "max-w-full"}>
                 {m.parts.map((p, i) => p.type === "text" ? (
