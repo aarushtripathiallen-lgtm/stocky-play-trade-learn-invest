@@ -12,19 +12,19 @@ export function Charts({ onContext }: { onContext: (c: string) => void }) {
   const [region, setRegion] = useState<Region>("US");
   const list = quotes.filter((q) => q.region === region);
   const [sym, setSym] = useState("AAPL");
-  const sel = quotes.find((q) => q.symbol === sym) ?? list[0];
+  const sel = quotes.find((q) => q.symbol === sym) ?? list[0]!;
   const [tf, setTf] = useState("1M");
   const [ind, setInd] = useState({ MA: true, RSI: true, MACD: false });
   const data = useMemo(() => makeSeries(sel.symbol, sel.base, tf), [sel.symbol, sel.base, tf]);
   const live = data.map((d, i) => (i === data.length - 1 ? { ...d, close: sel.price } : d));
-  const last = live[live.length - 1];
+  const last = live[live.length - 1]!;
 
   useEffect(() => {
     onContext(`Viewing ${sel.name} (${sel.symbol}, ${sel.exchange}) on ${tf} chart, price ${sel.price.toFixed(2)}, RSI ${last.rsi?.toFixed(1)}, MACD ${last.macd?.toFixed(2)}`);
   }, [sel.symbol, tf, Math.round(sel.price)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (r: Region) => { setRegion(r); setSym(quotes.find((q) => q.region === r)!.symbol); };
-  const up = live[live.length - 1].close >= live[0].close;
+  const up = last.close >= live[0]!.close;
 
   return (
     <section id="markets" className="mx-auto max-w-7xl px-6 py-24">
@@ -50,7 +50,7 @@ export function Charts({ onContext }: { onContext: (c: string) => void }) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="text-sm text-muted-foreground">{sel.name} · {sel.exchange}</div>
-              <div className="flex items-baseline gap-3 font-mono"><span className="text-3xl font-bold">{sel.price.toFixed(2)}</span><span className={up ? "text-bull" : "text-bear"}>{((last.close / live[0].close - 1) * 100).toFixed(2)}% {tf}</span></div>
+              <div className="flex items-baseline gap-3 font-mono"><span className="text-3xl font-bold">{sel.price.toFixed(2)}</span><span className={up ? "text-bull" : "text-bear"}>{((last.close / live[0]!.close - 1) * 100).toFixed(2)}% {tf}</span></div>
             </div>
             <div className="flex flex-wrap gap-2">
               <div className="flex rounded-lg bg-muted p-1">{TFS.map((t) => <button key={t} onClick={() => setTf(t)} className={`rounded-md px-3 py-1 font-mono text-xs ${tf === t ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{t}</button>)}</div>
