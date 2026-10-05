@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { Area, AreaChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, YAxis } from "recharts";
 import { UNIVERSE, useLiveQuotes } from "@/lib/market";
 import { SectionHead } from "./Sections";
+import { PORTFOLIO_EVENT, useAppState } from "@/lib/app-state";
 
 type Pos = { qty: number; cost: number };
 type State = { cash: number; positions: Record<string, Pos>; history: number[]; log: string[] };
 const START: State = { cash: 100_000, positions: {}, history: [100_000], log: [] };
 const KEY = "stocky-portfolio-v1";
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
-const fmt = (n: number) => n.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 });
 
 export function Sandbox() {
   const quotes = useLiveQuotes(UNIVERSE);
+  const { money } = useAppState();
+  const fmt = (n: number) => money(n, 2);
   const [s, setS] = useState<State>(START);
   const [loaded, setLoaded] = useState(false);
   const [sym, setSym] = useState("AAPL");
@@ -31,6 +33,8 @@ export function Sandbox() {
     const id = setInterval(() => setS((p) => ({ ...p, history: [...p.history, equity].slice(-120) })), 4000);
     return () => clearInterval(id);
   }, [loaded, equity]);
+
+  useEffect(() => { if (loaded) window.dispatchEvent(new CustomEvent(PORTFOLIO_EVENT, { detail: equity })); }, [loaded, Math.round(equity)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const trade = (side: "BUY" | "SELL") => {
     const p = price(sym), cost = p * qty, pos = s.positions[sym];

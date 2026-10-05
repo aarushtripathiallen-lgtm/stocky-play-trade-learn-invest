@@ -1,28 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { Activity, ArrowRight, BadgeCheck, CheckCircle2, Globe2, GraduationCap, LineChart, Mail, ShieldCheck, Star, Users } from "lucide-react";
-import { INDICES, NEWS, UNIVERSE, useLiveQuotes } from "@/lib/market";
-
-export function Nav() {
-  const links = [["Markets", "#markets"], ["News", "#news"], ["Sandbox", "#sandbox"], ["Impact", "#impact"]];
-  return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <a href="#" className="flex items-center gap-2 font-mono text-sm font-bold tracking-widest">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground glow"><Activity className="h-4 w-4" /></span>
-          STOCKY<span className="text-primary">AI</span>
-        </a>
-        <nav className="hidden gap-8 text-sm text-muted-foreground md:flex">
-          {links.map(([l, h]) => <a key={h} href={h} className="transition-colors hover:text-primary">{l}</a>)}
-        </nav>
-        <a href="#markets" className="rounded-lg border border-primary/40 px-4 py-2 text-xs font-medium text-primary transition hover:bg-primary/10">Launch Terminal</a>
-      </div>
-    </header>
-  );
-}
+import { Link } from "@tanstack/react-router";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Logo } from "./Logo";
+import { ArrowRight, BadgeCheck, CheckCircle2, Globe2, GraduationCap, Mail, ShieldCheck, Star, Users } from "lucide-react";
+import { NEWS, TAPE, useLiveQuotes } from "@/lib/market";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-40 pb-28">
+    <section className="relative overflow-hidden pt-24 pb-24">
       <div className="bg-grid absolute inset-0" />
       <div className="animate-float absolute -top-20 left-1/4 h-96 w-96 rounded-full bg-primary/20 blur-3xl" />
       <div className="animate-float absolute top-40 right-10 h-80 w-80 rounded-full bg-bull/10 blur-3xl [animation-delay:-4s]" />
@@ -30,19 +15,19 @@ export function Hero() {
         <div className="mx-auto mb-8 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 font-mono text-xs text-primary">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-bull" /> UN SDG-8 · Financial Inclusion Platform
         </div>
-        <h1 className="text-gradient text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+        <h1 className="shimmer-title text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
           Institutional-Grade Intelligence & Risk-Free Learning for Retail Investors.
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
           Live global markets, AI sentiment analysis and a $100,000 paper-trading sandbox — so anyone can learn to invest before risking a single rupee, dollar or yen.
         </p>
         <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-          <a href="#markets" className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3.5 font-semibold text-primary-foreground glow transition hover:brightness-110">
+          <Link to="/markets" className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3.5 font-semibold text-primary-foreground glow transition hover:brightness-110">
             Launch Terminal <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-          </a>
-          <a href="#sandbox" className="glass inline-flex items-center justify-center px-7 py-3.5 font-semibold transition hover:border-primary/50">
+          </Link>
+          <Link to="/sandbox" className="glass inline-flex items-center justify-center px-7 py-3.5 font-semibold transition hover:border-primary/50">
             Explore Paper Trading Sandbox
-          </a>
+          </Link>
         </div>
       </div>
     </section>
@@ -50,11 +35,11 @@ export function Hero() {
 }
 
 export function Ticker() {
-  const quotes = useLiveQuotes([...INDICES, ...UNIVERSE.map(({ symbol, exchange, price }) => ({ symbol, exchange, price }))]);
-  const row = [...quotes, ...quotes];
+  const quotes = useLiveQuotes(TAPE);
+  const row = [...quotes, ...quotes, ...quotes, ...quotes];
   return (
-    <div className="relative overflow-hidden border-y border-border bg-card/60 py-3 backdrop-blur">
-      <div className="animate-marquee flex w-max gap-10 font-mono text-sm">
+    <div className="relative overflow-hidden border-b border-border bg-card/80 py-1.5 backdrop-blur" aria-label="Live market ticker">
+      <div className="animate-marquee flex w-max gap-10 font-mono text-xs">
         {row.map((q, i) => (
           <span key={i} className="flex items-center gap-2 whitespace-nowrap">
             <span className="text-xs text-muted-foreground">{q.exchange}</span>
@@ -71,9 +56,9 @@ export function Ticker() {
 export function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
   return (
     <div className="mb-10">
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-      {sub && <p className="mt-3 max-w-2xl text-muted-foreground">{sub}</p>}
+      <p className="reveal font-mono text-xs uppercase tracking-[0.25em] text-primary">{eyebrow}</p>
+      <h2 className="reveal shimmer-title mt-3 text-3xl font-bold tracking-tight [animation-delay:120ms] sm:text-4xl">{title}</h2>
+      {sub && <p className="reveal mt-3 max-w-2xl text-muted-foreground [animation-delay:240ms]">{sub}</p>}
     </div>
   );
 }
@@ -81,15 +66,22 @@ export function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: s
 const tone = { Bullish: "text-bull bg-bull/10 border-bull/30", Bearish: "text-bear bg-bear/10 border-bear/30", Neutral: "text-neutral bg-neutral/10 border-neutral/30" };
 const bar = { Bullish: "bg-bull", Bearish: "bg-bear", Neutral: "bg-neutral" };
 
+const NEWS_PILLS = ["All News", "Tech & AI", "Clean Energy", "Top Gainers", "Macro Economic News", "Bullish", "Bearish"] as const;
+
 export function NewsHub() {
+  const [pill, setPill] = useState<(typeof NEWS_PILLS)[number]>("All News");
+  const items = NEWS.filter((n) => pill === "All News" || n.category === pill || n.sentiment === pill);
   return (
     <section id="news" className="mx-auto max-w-7xl px-6 py-24">
-      <SectionHead eyebrow="04 · NLP Sentiment Engine" title="AI News Sentiment & Impact Scoring" sub="Headlines scored for market sentiment and potential price impact." />
+      <SectionHead eyebrow="News & Sentiment · NLP Engine" title="AI News Sentiment & Impact Scoring" sub="Headlines scored for market sentiment and potential price impact." />
+      <div className="mb-6 flex flex-wrap gap-2">
+        {NEWS_PILLS.map((p) => <button key={p} onClick={() => setPill(p)} className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${pill === p ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>{p}</button>)}
+      </div>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {NEWS.map((n, i) => (
-          <article key={i} className="glass p-6 transition hover:-translate-y-1 hover:border-primary/40">
+        {items.map((n, i) => (
+          <article key={n.title} className="glass reveal p-6 transition hover:-translate-y-1 hover:border-primary/40">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-mono text-muted-foreground">{n.source} · {n.region}</span>
+              <span className="font-mono text-muted-foreground">{n.source} · {n.region} · {n.category}</span>
               <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${tone[n.sentiment]}`}>{n.sentiment}</span>
             </div>
             <h3 className="mt-4 font-semibold leading-snug">{n.title}</h3>
@@ -113,9 +105,9 @@ export function Impact() {
     { icon: GraduationCap, v: "100%", l: "Free educational access" },
   ];
   return (
-    <section id="impact" className="relative border-y border-border bg-gradient-to-r from-primary/10 via-transparent to-bull/10 py-20">
+    <section id="impact-metrics" className="relative border-y border-border bg-gradient-to-r from-primary/10 via-transparent to-bull/10 py-20">
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHead eyebrow="07 · SDG-8 Impact" title="Democratizing Finance for Everyone" sub="Decent work and economic growth begin with financial literacy." />
+        <SectionHead eyebrow="SDG-8 Impact Metrics" title="Democratizing Finance for Everyone" sub="Decent work and economic growth begin with financial literacy." />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((s) => (
             <div key={s.l} className="glass p-6">
@@ -160,7 +152,7 @@ export function Testimonials() {
 
   return (
     <section className="mx-auto max-w-7xl px-6 py-24" aria-labelledby="community-title">
-      <SectionHead eyebrow="08 · Community" title="Trusted by Learners Worldwide" />
+      <SectionHead eyebrow="Community" title="Trusted by Learners Worldwide" />
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {reviews.map((t, reviewIndex) => (
           <figure key={`${t.n}-${reviewIndex}`} className="glass p-6 animate-in fade-in duration-500">
@@ -210,26 +202,72 @@ export function Testimonials() {
   );
 }
 
+const LEGAL = {
+  privacy: {
+    title: "Privacy Policy",
+    body: [
+      "STOCKY AI is an educational capstone project. We do not require an account and do not sell or share personal data.",
+      "Your paper-trading portfolio, currency preference and tutor conversation are stored only in your own browser and can be reset at any time.",
+      "Questions you send to the AI tutor are processed by an AI service solely to generate a reply. Do not share sensitive personal or financial information in the chat.",
+      "Reviews you submit are shown only in your current browser session.",
+    ],
+  },
+  terms: {
+    title: "Terms of Use",
+    body: [
+      "STOCKY AI is provided for learning purposes only. All prices, charts and news are simulated or delayed and must not be relied on for real trading.",
+      "Nothing on this platform, including AI tutor answers, is investment, legal or tax advice. Paper trades involve no real money.",
+      "Investing involves risk, including loss of principal. Past performance does not guarantee future results. Consult a licensed financial advisor before investing.",
+      "By using the platform you agree to use it responsibly and not to misuse the AI tutor or attempt to bypass its educational guardrails.",
+    ],
+  },
+} as const;
+
 export function Footer() {
+  const [legal, setLegal] = useState<keyof typeof LEGAL | null>(null);
+  const linkCls = "hover:text-primary transition-colors";
   return (
     <footer className="border-t border-border bg-card/40">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="flex items-center gap-2 font-mono font-bold tracking-widest"><LineChart className="h-5 w-5 text-primary" />STOCKY<span className="text-primary">AI</span></div>
+          <Link to="/" className="flex items-center gap-2.5 font-mono font-bold tracking-[0.2em]"><Logo className="h-8 w-8" />STOCKY<span className="text-primary">AI</span></Link>
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">An educational fintech platform advancing UN Sustainable Development Goal 8 through financial literacy.</p>
           <a href="mailto:aarushtripathi.apsr469@gmail.com" className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:underline"><Mail className="h-4 w-4" />aarushtripathi.apsr469@gmail.com</a>
         </div>
-        {[["Platform", ["Markets", "News", "Sandbox"]], ["Company", ["About SDG-8", "Privacy", "Terms"]]].map(([h, ls]) => (
-          <div key={h as string}>
-            <h4 className="text-sm font-semibold">{h}</h4>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">{(ls as string[]).map((l) => <li key={l}><a href="#" className="hover:text-primary">{l}</a></li>)}</ul>
-          </div>
-        ))}
+        <div>
+          <h4 className="text-sm font-semibold">Platform</h4>
+          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li><Link to="/markets" className={linkCls}>Markets</Link></li>
+            <li><Link to="/news" className={linkCls}>News</Link></li>
+            <li><Link to="/sandbox" className={linkCls}>Sandbox</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="text-sm font-semibold">Company</h4>
+          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li><Link to="/about" className={linkCls}>About SDG-8</Link></li>
+            <li><button type="button" onClick={() => setLegal("privacy")} className={linkCls}>Privacy</button></li>
+            <li><button type="button" onClick={() => setLegal("terms")} className={linkCls}>Terms</button></li>
+          </ul>
+        </div>
       </div>
       <div className="mx-auto max-w-7xl border-t border-border px-6 py-6 text-xs leading-relaxed text-muted-foreground">
         <p><strong className="text-foreground">Risk Disclaimer:</strong> STOCKY AI is an educational simulation. All market data, prices and news shown are simulated or delayed and must not be relied upon for trading. Paper trades involve no real money. Nothing on this platform constitutes investment, legal or tax advice. Investing in securities involves risk, including possible loss of principal. Past performance does not guarantee future results. Consult a licensed financial advisor before making investment decisions.</p>
         <p className="mt-3">Designed and Developed by Aarush Tripathi and Team | Stocky AI Capstone Project Aligned with UN SDG-8</p>
       </div>
+      <Dialog open={legal !== null} onOpenChange={(o) => !o && setLegal(null)}>
+        <DialogContent className="max-w-lg">
+          {legal && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{LEGAL[legal].title}</DialogTitle>
+                <DialogDescription>STOCKY AI · Educational capstone platform</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">{LEGAL[legal].body.map((p) => <p key={p}>{p}</p>)}</div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </footer>
   );
 }
