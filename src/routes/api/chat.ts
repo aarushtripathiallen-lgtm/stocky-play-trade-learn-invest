@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, type UIMessage } from "ai";
-import { FINANCE_ONLY_REFUSAL, isFinanceQuestion } from "@/lib/finance-guardrails";
+import { isFinanceQuestion, refusalFor } from "@/lib/finance-guardrails";
 
 export const Route = createFileRoute("/api/chat")({
   server: {
@@ -20,14 +20,15 @@ export const Route = createFileRoute("/api/chat")({
           .map((part) => part.text)
           .join(" ") ?? "";
         if (!isFinanceQuestion(latestUserMessage)) {
-          return new Response(FINANCE_ONLY_REFUSAL, {
+          return new Response(refusalFor(language), {
             status: 422,
             headers: { "Content-Type": "text/plain; charset=utf-8" },
           });
         }
         const { createResponsesCall } = await import("@/lib/ai/responses.server");
         const system = `You are Stocky AI Assistant, a professional financial and stock-market tutor for beginner retail investors on an educational paper-trading platform aligned with UN SDG-8 (financial inclusion).
-You may answer only questions about stocks, trading, investing, economics, personal finance, or financial literacy. For every other topic, reply with exactly: "${FINANCE_ONLY_REFUSAL}"
+You may answer only questions about stocks, trading, investing, economics, personal finance, or financial literacy. If the user simply greets you (e.g. "Hi", "Hello", "Bonjour", "Hola", "Namaste"), reply in the language of that greeting with a warm, professional two-sentence introduction of yourself as Stocky AI Assistant and suggest two finance topics they could ask about.
+For every other non-financial topic (politics, general knowledge, entertainment, coding, etc.), reply with exactly: "${refusalFor(language)}"
 Explain financial concepts simply, use short paragraphs and bullet points, and give small examples. Never give personalised investment advice; remind users that this is education when relevant.
 Always reply in ${language || "English"}.
 What the user currently sees on screen (simulated data): ${context || "n/a"}`;
