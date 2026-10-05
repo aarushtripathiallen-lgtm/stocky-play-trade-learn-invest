@@ -1,18 +1,31 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Search } from "lucide-react";
 import { Area, AreaChart, Bar, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { makeSeries, UNIVERSE, useLiveQuotes, type Region } from "@/lib/market";
+import { assetFor, makeSeries, MARKET_REGIONS, MARKETS, useLiveQuotes, type MarketAsset, type MarketRegion } from "@/lib/market";
+import { useAppState } from "@/lib/app-state";
 import { SectionHead } from "./Sections";
 
-const REGIONS: Region[] = ["US", "Europe", "Asia-Pacific", "Emerging"];
 const TFS = ["1D", "1W", "1M", "1Y"];
+const PILLS = ["All Assets", "Tech & AI", "Clean Energy", "Indices", "Top Gainers"] as const;
+type Pill = (typeof PILLS)[number];
 const tip = { contentStyle: { background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 } };
 
-export function Charts({ onContext }: { onContext: (c: string) => void }) {
-  const quotes = useLiveQuotes(UNIVERSE);
-  const [region, setRegion] = useState<Region>("US");
-  const list = quotes.filter((q) => q.region === region);
-  const [sym, setSym] = useState("AAPL");
-  const sel = quotes.find((q) => q.symbol === sym) ?? list[0]!;
+export function Charts({ initialRegion }: { initialRegion?: MarketRegion }) {
+  const { setChartContext: onContext } = useAppState();
+  const [custom, setCustom] = useState<MarketAsset[]>([]);
+  const all = useMemo(() => [...MARKETS, ...custom], [custom]);
+  const quotes = useLiveQuotes(all);
+  const [region, setRegion] = useState<MarketRegion | "Search">(initialRegion ?? "US & Americas");
+  const [pill, setPill] = useState<Pill>("All Assets");
+  const [query, setQuery] = useState("");
+  useEffect(() => { if (initialRegion) setRegion(initialRegion); }, [initialRegion]);
+  const inRegion = quotes.filter((q) => (region === "Search" ? custom.some((c) => c.symbol === q.symbol) : q.region === region));
+  const list = (pill === "All Assets" ? inRegion
+    : pill === "Indices" ? inRegion.filter((q) => q.category === "Index")
+    : pill === "Top Gainers" ? [...inRegion].sort((a, b) => b.change - a.change).slice(0, 3)
+    : inRegion.filter((q) => q.category === pill));
+  const [sym, setSym] = useState("^GSPC");
+  const sel = quotes.find((q) => q.symbol === sym) ?? quotes[0]!;
   const [tf, setTf] = useState("1M");
   const [ind, setInd] = useState({ MA: true, RSI: true, MACD: false });
   const data = useMemo(() => makeSeries(sel.symbol, sel.base, tf), [sel.symbol, sel.base, tf]);
@@ -23,19 +36,36 @@ export function Charts({ onContext }: { onContext: (c: string) => void }) {
     onContext(`Viewing ${sel.name} (${sel.symbol}, ${sel.exchange}) on ${tf} chart, price ${sel.price.toFixed(2)}, RSI ${last.rsi?.toFixed(1)}, MACD ${last.macd?.toFixed(2)}`);
   }, [sel.symbol, tf, Math.round(sel.price)]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pick = (r: Region) => { setRegion(r); setSym(quotes.find((q) => q.region === r)!.symbol); };
+  const pick = (r: MarketRegion) => { setRegion(r); setPill("All Assets"); setSym(quotes.find((q) => q.region === r)!.symbol); };
+  const search = (e: FormEvent) => {
+    e.preventDefault();
+    const t = query.trim().toUpperCase();
+    if (!/^[\^A-Z0-9.=\-]{1,15}$/.test(t)) return;
+    const known = MARKETS.find((m) => m.symbol === t);
+    if (known) { setRegion(known.region); setPill("All Assets"); }
+    else { if (!custom.some((c) => c.symbol === t)) setCustom((c) => [...c, assetFor(t)]); setRegion("Search"); }
+    setSym(t); setQuery("");
+  };
   const up = last.close >= live[0]!.close;
 
   return (
     <section id="markets" className="mx-auto max-w-7xl px-6 py-24">
-      <SectionHead eyebrow="03 · Technical Analysis Terminal" title="Global Live Charts & Multi-Exchange Analysis" sub="Switch markets, timeframes and indicator overlays to learn how analysts read price action." />
-      <div className="mb-5 flex flex-wrap gap-2">
-        {REGIONS.map((r) => (
+      <SectionHead eyebrow="Markets · Trading Terminal" title="Global Market Explorer" sub="Browse regions, filter by theme, or search any yfinance-style ticker to load its chart, RSI and MACD." />
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {MARKET_REGIONS.map((r) => (
           <button key={r} onClick={() => pick(r)} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${region === r ? "bg-primary text-primary-foreground" : "glass hover:border-primary/40"}`}>{r}</button>
         ))}
+        <form onSubmit={search} className="ml-auto flex items-center gap-2 rounded-lg border border-input bg-muted px-3 py-1.5" role="search">
+          <Search className="h-4 w-4 text-muted-foreground" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search ticker e.g. MSFT, INFY.NS" aria-label="Search ticker symbol" className="w-48 bg-transparent font-mono text-sm outline-none" />
+        </form>
+      </div>
+      <div className="mb-5 flex flex-wrap gap-2">
+        {PILLS.map((p) => <button key={p} onClick={() => setPill(p)} className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${pill === p ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>{p}</button>)}
       </div>
       <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
         <div className="glass divide-y divide-border overflow-hidden">
+          {list.length === 0 && <p className="p-4 text-sm text-muted-foreground">No assets match this filter in {region}.</p>}
           {list.map((q) => (
             <button key={q.symbol} onClick={() => setSym(q.symbol)} className={`flex w-full items-center justify-between px-4 py-3 text-left transition hover:bg-primary/5 ${q.symbol === sel.symbol ? "bg-primary/10" : ""}`}>
               <div><div className="font-mono text-sm font-semibold">{q.symbol}</div><div className="text-xs text-muted-foreground">{q.name} · {q.exchange}</div></div>
