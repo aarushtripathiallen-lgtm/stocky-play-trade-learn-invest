@@ -48,6 +48,10 @@ export function useLiveQuotes<T extends { symbol: string; price: number }>(base:
     }, 2000);
     return () => clearInterval(id);
   }, []);
+  const key = base.map((b) => b.symbol).join("|");
+  useEffect(() => {
+    setQuotes((prev) => base.map((b) => prev.find((q) => q.symbol === b.symbol) ?? { ...b, base: b.price, change: 0 }));
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return quotes;
 }
 
