@@ -97,7 +97,8 @@ export const NEWS = [
   { category: "Macro Economic News", title: "ECB holds rates; Lagarde warns of slowing eurozone manufacturing", source: "FT", region: "Europe", sentiment: "Bearish", impact: 64, tickers: ["ASML", "MC"] },
   { category: "Top Gainers", title: "Reliance Jio IPO filing expected to draw record retail participation", source: "Economic Times", region: "India", sentiment: "Bullish", impact: 71, tickers: ["RELIANCE"] },
   { category: "Macro Economic News", title: "Yen volatility pressures Japanese exporters ahead of BoJ meeting", source: "Nikkei", region: "Japan", sentiment: "Neutral", impact: 48, tickers: ["7203", "6758"] },
-  { category: "Clean Energy", title: "Brent crude slides 3% on demand concerns from China", source: "CNBC", region: "Global", sentiment: "Bearish", impact: 58, tickers: ["SHEL"] },
+  { category: "Macro Economic News", title: "Brent crude slides 3% on demand concerns from China", source: "CNBC", region: "Global", sentiment: "Bearish", impact: 58, tickers: ["SHEL"] },
+  { category: "Clean Energy", title: "Tesla and Adani Green lift clean-energy stocks on record solar storage orders", source: "Bloomberg", region: "Global", sentiment: "Bullish", impact: 67, tickers: ["TSLA", "ADANIGREEN"] },
 ] as const;
 
 /* ---------- Global market explorer (yfinance-style symbols, simulated prices) ---------- */
