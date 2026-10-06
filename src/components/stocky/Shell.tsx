@@ -45,7 +45,7 @@ const TABS: { label: string; to: string; mega?: Mega }[] = [
 
 function MegaPanel({ mega, onPick }: { mega: Mega; onPick: () => void }) {
   return (
-    <div className="mega-panel absolute left-1/2 top-full z-50 w-[640px] -translate-x-1/2 pt-3">
+    <div className="mega-panel absolute left-0 top-full z-50 w-[640px] pt-3">
       <div className="glass grid grid-cols-4 gap-5 bg-popover/95 p-5 shadow-2xl">
         {mega.map((col) => (
           <div key={col.title}>
@@ -95,10 +95,10 @@ function TopBar() {
           <select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} aria-label="Currency" className="rounded-lg border border-border bg-muted px-2 py-1.5 font-mono text-xs">
             {(Object.keys(CURRENCIES) as Currency[]).map((c) => <option key={c} value={c}>{CURRENCIES[c].label}</option>)}
           </select>
-          <span className="hidden items-center gap-1.5 rounded-full border border-bull/40 bg-bull/10 px-3 py-1 text-xs font-medium text-bull sm:flex">
+          <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-bull/40 bg-bull/10 px-3 py-1 text-xs font-medium text-bull sm:flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-bull shadow-[0_0_8px_var(--bull)]" /> Markets Open
           </span>
-          <Link to="/sandbox" className="hidden items-center gap-2 rounded-full border border-primary/30 bg-primary/5 py-1 pl-1 pr-3 font-mono text-xs md:flex" title="Virtual paper balance">
+          <Link to="/sandbox" className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-primary/30 bg-primary/5 py-1 pl-1 pr-3 font-mono text-xs md:flex" title="Virtual paper balance">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><Wallet className="h-3.5 w-3.5" /></span>
             {money(equity)} Portfolio
           </Link>
