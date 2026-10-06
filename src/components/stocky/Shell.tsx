@@ -45,7 +45,7 @@ const TABS: { label: string; to: string; mega?: Mega }[] = [
 
 function MegaPanel({ mega, onPick }: { mega: Mega; onPick: () => void }) {
   return (
-    <div className="mega-panel absolute left-0 top-full z-50 w-[640px] pt-3">
+    <div className={`mega-panel absolute ${mega === ABOUT_MENU ? "right-0" : "left-0"} top-full z-50 w-[640px] pt-3`}>
       <div className="glass grid grid-cols-4 gap-5 bg-popover/95 p-5 shadow-2xl">
         {mega.map((col) => (
           <div key={col.title}>
