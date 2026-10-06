@@ -275,7 +275,7 @@
   width: 0;
   animation: tw-type 2.2s steps(60, end) 0.4s forwards, splash-caret 700ms step-end infinite;
 }
-@keyframes mega-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes mega-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes reveal-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes shimmer { to { background-position: -250% center; } }
 @keyframes tw-type { to { width: 100%; } }
