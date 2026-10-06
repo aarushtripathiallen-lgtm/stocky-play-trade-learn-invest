@@ -10,7 +10,7 @@ const PILLS = ["All Assets", "Tech & AI", "Clean Energy", "Indices", "Top Gainer
 type Pill = (typeof PILLS)[number];
 const tip = { contentStyle: { background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 } };
 
-export function Charts({ initialRegion }: { initialRegion?: MarketRegion }) {
+export function Charts({ initialRegion }: { initialRegion?: MarketRegion | undefined }) {
   const { setChartContext: onContext } = useAppState();
   const [custom, setCustom] = useState<MarketAsset[]>([]);
   const all = useMemo(() => [...MARKETS, ...custom], [custom]);
