@@ -9,8 +9,50 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as MarketsRouteImport } from './routes/markets'
+import { Route as NewsRouteImport } from './routes/news'
+import { Route as SandboxRouteImport } from './routes/sandbox'
+import { Route as TutorRouteImport } from './routes/tutor'
+import { Route as UnderTheHoodRouteImport } from './routes/under-the-hood'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketsRoute = MarketsRouteImport.update({
+  id: '/markets',
+  path: '/markets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsRoute = NewsRouteImport.update({
+  id: '/news',
+  path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SandboxRoute = SandboxRouteImport.update({
+  id: '/sandbox',
+  path: '/sandbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutorRoute = TutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnderTheHoodRoute = UnderTheHoodRouteImport.update({
+  id: '/under-the-hood',
+  path: '/under-the-hood',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -18,29 +60,131 @@ const ApiChatRoute = ApiChatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/markets': typeof MarketsRoute
+  '/news': typeof NewsRoute
+  '/sandbox': typeof SandboxRoute
+  '/tutor': typeof TutorRoute
+  '/under-the-hood': typeof UnderTheHoodRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/markets': typeof MarketsRoute
+  '/news': typeof NewsRoute
+  '/sandbox': typeof SandboxRoute
+  '/tutor': typeof TutorRoute
+  '/under-the-hood': typeof UnderTheHoodRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/markets': typeof MarketsRoute
+  '/news': typeof NewsRoute
+  '/sandbox': typeof SandboxRoute
+  '/tutor': typeof TutorRoute
+  '/under-the-hood': typeof UnderTheHoodRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/api/chat'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/markets'
+    | '/news'
+    | '/sandbox'
+    | '/tutor'
+    | '/under-the-hood'
+    | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
-  to: '/api/chat'
-  id: '__root__' | '/api/chat'
+  to:
+    | '/'
+    | '/about'
+    | '/markets'
+    | '/news'
+    | '/sandbox'
+    | '/tutor'
+    | '/under-the-hood'
+    | '/api/chat'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/markets'
+    | '/news'
+    | '/sandbox'
+    | '/tutor'
+    | '/under-the-hood'
+    | '/api/chat'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  MarketsRoute: typeof MarketsRoute
+  NewsRoute: typeof NewsRoute
+  SandboxRoute: typeof SandboxRoute
+  TutorRoute: typeof TutorRoute
+  UnderTheHoodRoute: typeof UnderTheHoodRoute
   ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets': {
+      id: '/markets'
+      path: '/markets'
+      fullPath: '/markets'
+      preLoaderRoute: typeof MarketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news': {
+      id: '/news'
+      path: '/news'
+      fullPath: '/news'
+      preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sandbox': {
+      id: '/sandbox'
+      path: '/sandbox'
+      fullPath: '/sandbox'
+      preLoaderRoute: typeof SandboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutor': {
+      id: '/tutor'
+      path: '/tutor'
+      fullPath: '/tutor'
+      preLoaderRoute: typeof TutorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/under-the-hood': {
+      id: '/under-the-hood'
+      path: '/under-the-hood'
+      fullPath: '/under-the-hood'
+      preLoaderRoute: typeof UnderTheHoodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -52,6 +196,13 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  MarketsRoute: MarketsRoute,
+  NewsRoute: NewsRoute,
+  SandboxRoute: SandboxRoute,
+  TutorRoute: TutorRoute,
+  UnderTheHoodRoute: UnderTheHoodRoute,
   ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport

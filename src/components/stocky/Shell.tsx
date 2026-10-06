@@ -53,7 +53,7 @@ function MegaPanel({ mega, onPick }: { mega: Mega; onPick: () => void }) {
             <ul className="mt-3 space-y-3">
               {col.items.map((it) => (
                 <li key={it.label}>
-                  <Link to={it.to} search={it.search as never} hash={it.hash} onClick={onPick} className="block rounded-md text-sm font-medium text-foreground transition hover:text-primary">
+                  <Link {...({ to: it.to, search: it.search, ...(it.hash ? { hash: it.hash } : {}) } as never)} onClick={onPick} className="block rounded-md text-sm font-medium text-foreground transition hover:text-primary">
                     {it.label}
                     <span className="mt-0.5 block font-mono text-[11px] font-normal text-muted-foreground">{it.note}</span>
                   </Link>
