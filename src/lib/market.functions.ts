@@ -62,7 +62,7 @@ async function scoreHeadlines(symbol: string, items: { id: string; text: string 
     model: provider.responses("openai/gpt-6-astra"),
     instructions: `You are a financial news sentiment engine. For each article about ${symbol}, classify sentiment for the stock (Bullish/Bearish/Neutral), give a score from -1.0 (very bearish) to +1.0 (very bullish), and an impact level (High/Medium/Low) based on market relevance and polarity. Return every id exactly once.`,
     prompt: JSON.stringify(items),
-    experimental_output: Output.object({ schema: SCORES }),
+    output: Output.object({ schema: SCORES }),
     providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } },
   });
   const text = await result.text;
