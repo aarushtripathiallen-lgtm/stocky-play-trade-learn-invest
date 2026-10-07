@@ -8,15 +8,15 @@ export const UNIVERSE: Omit<Quote, "change">[] = [
   { symbol: "MSFT", name: "Microsoft", exchange: "NASDAQ", region: "US", price: 441.2 },
   { symbol: "NVDA", name: "NVIDIA", exchange: "NASDAQ", region: "US", price: 132.8 },
   { symbol: "JPM", name: "JPMorgan Chase", exchange: "NYSE", region: "US", price: 214.6 },
-  { symbol: "HSBA", name: "HSBC Holdings", exchange: "LSE", region: "Europe", price: 7.12 },
-  { symbol: "SHEL", name: "Shell plc", exchange: "LSE", region: "Europe", price: 26.4 },
-  { symbol: "ASML", name: "ASML Holding", exchange: "Euronext", region: "Europe", price: 702.5 },
-  { symbol: "MC", name: "LVMH", exchange: "Euronext", region: "Europe", price: 642.3 },
-  { symbol: "7203", name: "Toyota Motor", exchange: "TSE", region: "Asia-Pacific", price: 2715 },
-  { symbol: "6758", name: "Sony Group", exchange: "TSE", region: "Asia-Pacific", price: 3120 },
-  { symbol: "RELIANCE", name: "Reliance Industries", exchange: "NSE", region: "Emerging", price: 2945 },
-  { symbol: "TCS", name: "Tata Consultancy", exchange: "BSE", region: "Emerging", price: 4210 },
-  { symbol: "INFY", name: "Infosys", exchange: "NSE", region: "Emerging", price: 1876 },
+  { symbol: "HSBA.L", name: "HSBC Holdings", exchange: "LSE", region: "Europe", price: 7.12 },
+  { symbol: "SHEL.L", name: "Shell plc", exchange: "LSE", region: "Europe", price: 26.4 },
+  { symbol: "ASML.AS", name: "ASML Holding", exchange: "Euronext", region: "Europe", price: 702.5 },
+  { symbol: "MC.PA", name: "LVMH", exchange: "Euronext", region: "Europe", price: 642.3 },
+  { symbol: "7203.T", name: "Toyota Motor", exchange: "TSE", region: "Asia-Pacific", price: 2715 },
+  { symbol: "6758.T", name: "Sony Group", exchange: "TSE", region: "Asia-Pacific", price: 3120 },
+  { symbol: "RELIANCE.NS", name: "Reliance Industries", exchange: "NSE", region: "Emerging", price: 2945 },
+  { symbol: "TCS.NS", name: "Tata Consultancy", exchange: "BSE", region: "Emerging", price: 4210 },
+  { symbol: "INFY.NS", name: "Infosys", exchange: "NSE", region: "Emerging", price: 1876 },
 ];
 
 export const INDICES = [
@@ -142,13 +142,31 @@ export function assetFor(raw: string): MarketAsset {
 }
 
 export const TAPE = [
-  { symbol: "S&P 500", exchange: "NYSE", price: 5842.1 },
-  { symbol: "EURO STOXX 50", exchange: "Euronext", price: 4978.2 },
-  { symbol: "NIFTY 50", exchange: "NSE", price: 25812.4 },
-  { symbol: "SENSEX", exchange: "BSE", price: 84266.9 },
-  { symbol: "AAPL", exchange: "NASDAQ", price: 228.4 },
-  { symbol: "NASDAQ", exchange: "NASDAQ", price: 18420.5 },
-  { symbol: "FTSE 100", exchange: "LSE", price: 8264.3 },
-  { symbol: "NIKKEI 225", exchange: "TSE", price: 38912.7 },
-  { symbol: "BTC-USD", exchange: "Crypto", price: 64210 },
+  { symbol: "^GSPC", label: "S&P 500", exchange: "NYSE" },
+  { symbol: "^IXIC", label: "NASDAQ", exchange: "NASDAQ" },
+  { symbol: "^STOXX50E", label: "EURO STOXX 50", exchange: "Euronext" },
+  { symbol: "^NSEI", label: "NIFTY 50", exchange: "NSE" },
+  { symbol: "^BSESN", label: "SENSEX", exchange: "BSE" },
+  { symbol: "NVDA", label: "NVDA", exchange: "NASDAQ" },
+  { symbol: "AAPL", label: "AAPL", exchange: "NASDAQ" },
+  { symbol: "^FTSE", label: "FTSE 100", exchange: "LSE" },
+  { symbol: "^N225", label: "NIKKEI 225", exchange: "TSE" },
+  { symbol: "BTC-USD", label: "BTC-USD", exchange: "Crypto" },
 ];
+
+export type Point = { t: number; close: number; ma20: number | undefined; ma50: number | undefined; rsi: number | undefined; macd: number | undefined; signal: number | undefined };
+
+/** RSI(14), MACD(12,26,9) and 20/50 moving averages from real closes. */
+export function computeIndicators(points: { t: number; close: number }[]): Point[] {
+  const c = points.map((p) => p.close);
+  const ema = (k: number, src: number[]) => { const a = 2 / (k + 1); const o: number[] = []; src.forEach((x, i) => o.push(i ? x * a + o[i - 1]! * (1 - a) : x)); return o; };
+  const e12 = ema(12, c), e26 = ema(26, c);
+  const macd = c.map((_, i) => e12[i]! - e26[i]!);
+  const sig = ema(9, macd);
+  return points.map((p, i) => {
+    const avg = (k: number) => (i >= k - 1 ? c.slice(i - k + 1, i + 1).reduce((a, b) => a + b, 0) / k : undefined);
+    let rsi: number | undefined;
+    if (i >= 14) { let g = 0, l = 0; for (let j = i - 13; j <= i; j++) { const d = c[j]! - c[j - 1]!; d > 0 ? (g += d) : (l -= d); } rsi = 100 - 100 / (1 + g / (l || 1e-9)); }
+    return { t: p.t, close: p.close, ma20: avg(20), ma50: avg(50), rsi, macd: macd[i], signal: sig[i] };
+  });
+}
