@@ -2,8 +2,13 @@ import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Logo } from "./Logo";
-import { ArrowRight, BadgeCheck, CheckCircle2, Globe2, GraduationCap, Mail, ShieldCheck, Star, Users } from "lucide-react";
-import { NEWS, TAPE, useLiveQuotes } from "@/lib/market";
+import { ArrowRight, RefreshCw, BadgeCheck, CheckCircle2, Globe2, GraduationCap, Mail, ShieldCheck, Star, Users } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { TAPE } from "@/lib/market";
+import { useRealQuotes } from "@/lib/use-quotes";
+import { getScoredNews } from "@/lib/market.functions";
+import { CountUp } from "./CountUp";
 
 export function Hero() {
   return (
@@ -35,17 +40,20 @@ export function Hero() {
 }
 
 export function Ticker() {
-  const quotes = useLiveQuotes(TAPE);
-  const row = [...quotes, ...quotes, ...quotes, ...quotes];
+  const { quotes } = useRealQuotes(TAPE.map((t) => t.symbol), 20_000);
+  const items = TAPE.map((t) => ({ ...t, q: quotes[t.symbol] }));
+  const row = [...items, ...items, ...items];
   return (
-    <div className="relative overflow-hidden border-b border-border bg-card/80 py-1.5 backdrop-blur" aria-label="Live market ticker">
-      <div className="animate-marquee flex w-max gap-10 font-mono text-xs">
-        {row.map((q, i) => (
+    <div className="ticker-mask relative overflow-hidden border-b border-border bg-card/80 py-1.5 backdrop-blur" aria-label="Live market ticker">
+      <div className="animate-marquee flex w-max gap-10 font-mono text-xs hover:[animation-play-state:paused]">
+        {row.map((t, i) => (
           <span key={i} className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs text-muted-foreground">{q.exchange}</span>
-            <span className="font-semibold">{q.symbol}</span>
-            <span>{q.price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
-            <span className={q.change >= 0 ? "text-bull" : "text-bear"}>{q.change >= 0 ? "▲" : "▼"} {Math.abs(q.change).toFixed(2)}%</span>
+            <span className="text-muted-foreground">{t.exchange}</span>
+            <span className="font-semibold">{t.label}</span>
+            {t.q ? <>
+              <span>{t.q.price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+              <span className={t.q.change >= 0 ? "text-bull" : "text-bear"}>{t.q.change >= 0 ? "▲" : "▼"} {Math.abs(t.q.change).toFixed(2)}%</span>
+            </> : <span className="text-muted-foreground">…</span>}
           </span>
         ))}
       </div>
@@ -66,30 +74,58 @@ export function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: s
 const tone = { Bullish: "text-bull bg-bull/10 border-bull/30", Bearish: "text-bear bg-bear/10 border-bear/30", Neutral: "text-neutral bg-neutral/10 border-neutral/30" };
 const bar = { Bullish: "bg-bull", Bearish: "bg-bear", Neutral: "bg-neutral" };
 
-const NEWS_PILLS = ["All News", "Tech & AI", "Clean Energy", "Top Gainers", "Macro Economic News", "Bullish", "Bearish"] as const;
+const NEWS_TICKERS = ["NVDA", "AAPL", "TSLA", "MSFT", "RELIANCE.NS", "TCS.NS", "^GSPC", "^NSEI", "BTC-USD"];
+const NEWS_PILLS = ["All News", "Bullish", "Bearish", "Neutral", "High Impact"] as const;
+const impactW = { High: 90, Medium: 60, Low: 30 } as const;
 
 export function NewsHub() {
+  const [symbol, setSymbol] = useState("NVDA");
   const [pill, setPill] = useState<(typeof NEWS_PILLS)[number]>("All News");
-  const items = NEWS.filter((n) => pill === "All News" || n.category === pill || n.sentiment === pill);
+  const fetchNews = useServerFn(getScoredNews);
+  const q = useQuery({ queryKey: ["news", symbol], queryFn: () => fetchNews({ data: { symbol } }), refetchInterval: 60_000 });
+  const all = q.data?.items ?? [];
+  const items = all.filter((n) => pill === "All News" || n.sentiment === pill || (pill === "High Impact" && n.impact === "High"));
+  const avg = all.length ? all.reduce((a, n) => a + n.score, 0) / all.length : 0;
+  const mood = avg > 0.15 ? "Bullish" : avg < -0.15 ? "Bearish" : "Neutral";
   return (
     <section id="news" className="mx-auto max-w-7xl px-6 py-24">
-      <SectionHead eyebrow="News & Sentiment · NLP Engine" title="AI News Sentiment & Impact Scoring" sub="Headlines scored for market sentiment and potential price impact." />
-      <div className="mb-6 flex flex-wrap gap-2">
-        {NEWS_PILLS.map((p) => <button key={p} onClick={() => setPill(p)} className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${pill === p ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>{p}</button>)}
+      <SectionHead eyebrow="News & Sentiment · NLP Engine" title="AI News Sentiment & Impact Scoring" sub="Live headlines from Yahoo Finance, scored by AI for sentiment (−1 to +1) and market impact. Refreshes every 60 seconds." />
+      <div className="mb-6 grid gap-5 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {NEWS_TICKERS.map((t) => <button key={t} onClick={() => setSymbol(t)} className={`rounded-lg px-3 py-1.5 font-mono text-xs transition ${symbol === t ? "bg-primary text-primary-foreground" : "glass hover:border-primary/40"}`}>{t}</button>)}
+            <button onClick={() => q.refetch()} disabled={q.isFetching} className="ml-auto inline-flex items-center gap-2 rounded-lg border border-primary/40 px-3 py-1.5 text-xs text-primary transition hover:bg-primary/10 disabled:opacity-60">
+              <RefreshCw className={`h-3.5 w-3.5 ${q.isFetching ? "animate-spin" : ""}`} /> Refresh News Feed
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {NEWS_PILLS.map((p) => <button key={p} onClick={() => setPill(p)} className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${pill === p ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>{p}</button>)}
+          </div>
+        </div>
+        <div className="glass p-5" aria-live="polite">
+          <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Overall {symbol} sentiment</span><span className={`rounded-full border px-2.5 py-0.5 font-semibold ${tone[mood]}`}>{mood}</span></div>
+          <div className="mt-3 font-mono text-3xl font-bold"><CountUp value={avg} format={(n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}`} /></div>
+          <div className="relative mt-3 h-2 rounded-full bg-gradient-to-r from-bear via-neutral to-bull">
+            <span className="absolute top-1/2 h-4 w-1.5 -translate-y-1/2 rounded bg-foreground shadow transition-all duration-700" style={{ left: `calc(${((avg + 1) / 2) * 100}% - 3px)` }} />
+          </div>
+          <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground"><span>−1 Bearish</span><span>+1 Bullish</span></div>
+        </div>
       </div>
+      {q.data?.error && <p className="mb-4 text-xs text-neutral">{q.data.error} Scores shown as Neutral until AI scoring returns.</p>}
+      {q.isLoading && <p className="text-sm text-muted-foreground">Loading live headlines and AI scores…</p>}
+      {!q.isLoading && items.length === 0 && <p className="text-sm text-muted-foreground">No headlines match this filter.</p>}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {items.map((n, i) => (
-          <article key={n.title} className="glass reveal p-6 transition hover:-translate-y-1 hover:border-primary/40">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-mono text-muted-foreground">{n.source} · {n.region} · {n.category}</span>
-              <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${tone[n.sentiment]}`}>{n.sentiment}</span>
+          <article key={n.id} className="glass reveal p-6 transition hover:-translate-y-1 hover:border-primary/40" style={{ animationDelay: `${i * 70}ms` }}>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="truncate font-mono text-muted-foreground">{n.publisher} · {new Date(n.time).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+              <span className={`shrink-0 rounded-full border px-2.5 py-0.5 font-semibold ${tone[n.sentiment]}`}>{n.sentiment}</span>
             </div>
-            <h3 className="mt-4 font-semibold leading-snug">{n.title}</h3>
+            <h3 className="mt-4 font-semibold leading-snug"><a href={n.link} target="_blank" rel="noreferrer" className="hover:text-primary">{n.title}</a></h3>
             <div className="mt-5">
-              <div className="mb-1.5 flex justify-between font-mono text-xs text-muted-foreground"><span>Impact score</span><span className="text-foreground">{n.impact}/100</span></div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${bar[n.sentiment]}`} style={{ width: `${n.impact}%` }} /></div>
+              <div className="mb-1.5 flex justify-between font-mono text-xs text-muted-foreground"><span>Impact · {n.impact}</span><span className="text-foreground">score {n.score >= 0 ? "+" : ""}{n.score.toFixed(2)}</span></div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full transition-all duration-700 ${bar[n.sentiment]}`} style={{ width: `${impactW[n.impact]}%` }} /></div>
             </div>
-            <div className="mt-4 flex gap-2">{n.tickers.map((t) => <span key={t} className="rounded bg-secondary px-2 py-0.5 font-mono text-xs">${t}</span>)}</div>
           </article>
         ))}
       </div>
