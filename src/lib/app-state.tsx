@@ -35,8 +35,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     try {
       const saved = localStorage.getItem("stocky-currency") as Currency | null;
       if (saved && saved in CURRENCIES) setCurrency(saved);
-      const p = JSON.parse(localStorage.getItem("stocky-portfolio-v1") ?? "null") as { history?: number[] } | null;
-      const last = p?.history?.[p.history.length - 1];
+      const p = JSON.parse(localStorage.getItem("stocky-portfolio-v2") ?? "null") as { history?: { v: number }[] } | null;
+      const last = p?.history?.[p.history.length - 1]?.v;
       if (typeof last === "number") setEquity(last);
     } catch {}
     const onEquity = (e: Event) => setEquity((e as CustomEvent<number>).detail);
