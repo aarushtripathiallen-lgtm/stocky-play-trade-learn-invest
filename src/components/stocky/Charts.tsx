@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { Area, AreaChart, Bar, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { assetFor, makeSeries, MARKET_REGIONS, MARKETS, useLiveQuotes, type MarketAsset, type MarketRegion } from "@/lib/market";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getHistory } from "@/lib/market.functions";
+import { useRealQuotes } from "@/lib/use-quotes";
+import { assetFor, computeIndicators, MARKET_REGIONS, MARKETS, type MarketAsset, type MarketRegion } from "@/lib/market";
 import { useAppState } from "@/lib/app-state";
 import { SectionHead } from "./Sections";
 
@@ -14,7 +18,8 @@ export function Charts({ initialRegion }: { initialRegion?: MarketRegion | undef
   const { setChartContext: onContext } = useAppState();
   const [custom, setCustom] = useState<MarketAsset[]>([]);
   const all = useMemo(() => [...MARKETS, ...custom], [custom]);
-  const quotes = useLiveQuotes(all);
+  const { quotes: real, updatedAt } = useRealQuotes(all.map((a) => a.symbol));
+  const quotes = all.map((a) => { const r = real[a.symbol]; return { ...a, name: r?.name ?? a.name, price: r?.price ?? NaN, change: r?.change ?? 0, live: !!r }; });
   const [region, setRegion] = useState<MarketRegion | "Search">(initialRegion ?? "US & Americas");
   const [pill, setPill] = useState<Pill>("All Assets");
   const [query, setQuery] = useState("");
@@ -28,12 +33,18 @@ export function Charts({ initialRegion }: { initialRegion?: MarketRegion | undef
   const sel = quotes.find((q) => q.symbol === sym) ?? quotes[0]!;
   const [tf, setTf] = useState("1M");
   const [ind, setInd] = useState({ MA: true, RSI: true, MACD: false });
-  const data = useMemo(() => makeSeries(sel.symbol, sel.base, tf), [sel.symbol, sel.base, tf]);
-  const live = data.map((d, i) => (i === data.length - 1 ? { ...d, close: sel.price } : d));
-  const last = live[live.length - 1]!;
+  const fetchHistory = useServerFn(getHistory);
+  const hist = useQuery({ queryKey: ["history", sel.symbol, tf], queryFn: () => fetchHistory({ data: { symbol: sel.symbol, tf: tf as "1M" } }), refetchInterval: tf === "1D" ? 60_000 : 300_000 });
+  const live = useMemo(() => {
+    if (!hist.data) return [];
+    const pts = computeIndicators(hist.data.points).slice(-hist.data.keep);
+    if (pts.length && Number.isFinite(sel.price)) pts[pts.length - 1] = { ...pts[pts.length - 1]!, close: sel.price };
+    return pts;
+  }, [hist.data, sel.price]);
+  const last = live[live.length - 1] ?? { close: sel.price, rsi: undefined, macd: undefined };
 
   useEffect(() => {
-    onContext(`Viewing ${sel.name} (${sel.symbol}, ${sel.exchange}) on ${tf} chart, price ${sel.price.toFixed(2)}, RSI ${last.rsi?.toFixed(1)}, MACD ${last.macd?.toFixed(2)}`);
+    onContext(`Viewing ${sel.name} (${sel.symbol}, ${sel.exchange}) on ${tf} chart, price ${Number.isFinite(sel.price) ? sel.price.toFixed(2) : "loading"} (live Yahoo Finance), RSI ${last.rsi?.toFixed(1)}, MACD ${last.macd?.toFixed(2)}`);
   }, [sel.symbol, tf, Math.round(sel.price)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (r: MarketRegion) => { setRegion(r); setPill("All Assets"); setSym(quotes.find((q) => q.region === r)!.symbol); };
@@ -46,7 +57,8 @@ export function Charts({ initialRegion }: { initialRegion?: MarketRegion | undef
     else { if (!custom.some((c) => c.symbol === t)) setCustom((c) => [...c, assetFor(t)]); setRegion("Search"); }
     setSym(t); setQuery("");
   };
-  const up = last.close >= live[0]!.close;
+  const first = live[0]?.close ?? last.close;
+  const up = last.close >= first;
 
   return (
     <section id="markets" className="mx-auto max-w-7xl px-6 py-24">
@@ -70,7 +82,7 @@ export function Charts({ initialRegion }: { initialRegion?: MarketRegion | undef
             <button key={q.symbol} onClick={() => setSym(q.symbol)} className={`flex w-full items-center justify-between px-4 py-3 text-left transition hover:bg-primary/5 ${q.symbol === sel.symbol ? "bg-primary/10" : ""}`}>
               <div><div className="font-mono text-sm font-semibold">{q.symbol}</div><div className="text-xs text-muted-foreground">{q.name} · {q.exchange}</div></div>
               <div className="text-right font-mono text-sm">
-                <div>{q.price.toFixed(2)}</div>
+                <div>{q.live ? q.price.toFixed(2) : "…"}</div>
                 <div className={q.change >= 0 ? "text-bull text-xs" : "text-bear text-xs"}>{q.change >= 0 ? "+" : ""}{q.change.toFixed(2)}%</div>
               </div>
             </button>
@@ -80,7 +92,7 @@ export function Charts({ initialRegion }: { initialRegion?: MarketRegion | undef
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="text-sm text-muted-foreground">{sel.name} · {sel.exchange}</div>
-              <div className="flex items-baseline gap-3 font-mono"><span className="text-3xl font-bold">{sel.price.toFixed(2)}</span><span className={up ? "text-bull" : "text-bear"}>{((last.close / live[0]!.close - 1) * 100).toFixed(2)}% {tf}</span></div>
+              <div className="flex items-baseline gap-3 font-mono"><span className="text-3xl font-bold">{Number.isFinite(sel.price) ? sel.price.toFixed(2) : "—"}</span><span className={up ? "text-bull" : "text-bear"}>{((last.close / first - 1) * 100).toFixed(2)}% {tf}</span></div>
             </div>
             <div className="flex flex-wrap gap-2">
               <div className="flex rounded-lg bg-muted p-1">{TFS.map((t) => <button key={t} onClick={() => setTf(t)} className={`rounded-md px-3 py-1 font-mono text-xs ${tf === t ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{t}</button>)}</div>
@@ -89,6 +101,9 @@ export function Charts({ initialRegion }: { initialRegion?: MarketRegion | undef
               ))}
             </div>
           </div>
+          <div className="mt-2 flex items-center gap-2 font-mono text-[10px] text-muted-foreground"><span className="live-pill">● LIVE · Yahoo Finance</span>{updatedAt ? `updated ${new Date(updatedAt).toLocaleTimeString()}` : ""}</div>
+          {hist.isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading price history…</p>}
+          {!hist.isLoading && !hist.data && <p className="mt-6 text-sm text-bear">No data found for {sel.symbol}. Check the ticker symbol (e.g. INFY.NS, ^GSPC, BTC-USD).</p>}
           <div className="mt-4 h-72">
             <ResponsiveContainer>
               <AreaChart data={live}>
