@@ -276,7 +276,7 @@
   animation: tw-type 2.2s steps(60, end) 0.4s forwards, splash-caret 700ms step-end infinite;
 }
 @keyframes mega-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes reveal-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes reveal-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes shimmer { to { background-position: -250% center; } }
 @keyframes tw-type { to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) {
@@ -285,3 +285,9 @@
 }
 @utility ticker-mask { mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent); }
 @utility live-pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: 0.1rem 0.5rem; color: var(--bull); background: color-mix(in oklab, var(--bull) 12%, transparent); border: 1px solid color-mix(in oklab, var(--bull) 35%, transparent); }
+@utility chat-badge { display: inline-flex; align-items: center; margin: 0 0.15rem; border-radius: 9999px; border: 1px solid; padding: 0 0.45rem; font-family: var(--font-mono); font-size: 0.62rem; line-height: 1.35rem; white-space: nowrap; vertical-align: middle; }
+@utility badge-live { color: var(--bull); background: color-mix(in oklab, var(--bull) 12%, transparent); border-color: color-mix(in oklab, var(--bull) 40%, transparent); }
+@utility badge-calc { color: var(--neutral); background: color-mix(in oklab, var(--neutral) 12%, transparent); border-color: color-mix(in oklab, var(--neutral) 40%, transparent); }
+@utility badge-assume { color: var(--splash-violet); background: color-mix(in oklab, var(--splash-violet) 12%, transparent); border-color: color-mix(in oklab, var(--splash-violet) 40%, transparent); }
+@utility chat-cursor { display: inline-block; width: 0.5rem; height: 1rem; margin-left: 2px; vertical-align: text-bottom; background: var(--primary); animation: splash-caret 800ms step-end infinite; }
+.chat-md > * { animation: reveal-up 350ms ease-out both; }

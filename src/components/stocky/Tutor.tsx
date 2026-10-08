@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import ReactMarkdown from "react-markdown";
+import { ChatMarkdown, hasScenarioTable, ScenarioCalculator } from "./ChatMarkdown";
 import { useAppState } from "@/lib/app-state";
 import { Bot, Languages, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { isFinanceQuestion, refusalFor } from "@/lib/finance-guardrails";
 
 const KEY = "stocky-tutor-chat-v1";
-const CHIPS = ["Explain P/E Ratio", "What is RSI?", "Analyze current market sentiment", "Explain the chart I'm viewing"];
+const CHIPS = ["NVDA bull/base/bear scenarios", "Explain P/E Ratio", "What is RSI?", "Analyze current market sentiment", "Explain the chart I'm viewing"];
 const LANGS = ["English", "हिन्दी", "Español", "Français", "Deutsch", "日本語", "中文", "العربية", "Português", "Kiswahili", "বাংলা", "தமிழ்"];
 
 export function Tutor() {
@@ -63,13 +63,17 @@ export function Tutor() {
           </div>
           <div ref={ref} className="flex-1 space-y-4 overflow-y-auto p-4 text-sm">
              {messages.length === 0 && <p className="text-muted-foreground">Hi! Say hello in any language, or ask me about stocks, trading, investing, economics, or financial literacy. I can answer in {LANGS.length} languages.</p>}
-            {messages.map((m) => (
-              <div key={m.id} className={m.role === "user" ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-primary-foreground" : "max-w-full"}>
-                {m.parts.map((p, i) => p.type === "text" ? (
-                  m.role === "user" ? <span key={i}>{p.text}</span> : <div key={i} className="space-y-2 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:text-primary"><ReactMarkdown>{p.text}</ReactMarkdown></div>
-                ) : null)}
-              </div>
-            ))}
+            {messages.map((m, idx) => {
+              const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+              const streaming = status === "streaming" && idx === messages.length - 1 && m.role === "assistant";
+              const meta = m.metadata as { ticker?: string; price?: number; pe?: number | null; currency?: string } | undefined;
+              return (
+                <div key={m.id} className={`animate-in fade-in slide-in-from-bottom-2 duration-300 ${m.role === "user" ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-primary-foreground" : "max-w-full"}`}>
+                  {m.role === "user" ? <span>{text}</span> : <ChatMarkdown text={text} streaming={streaming} />}
+                  {m.role === "assistant" && !streaming && hasScenarioTable(text) && <ScenarioCalculator {...(meta ?? {})} />}
+                </div>
+              );
+            })}
             {status === "submitted" && <div className="flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-primary" style={{ animationDelay: `${i * 0.15}s` }} />)}</div>}
             {error && <p className="text-xs text-bear">Sorry, the assistant couldn't reply: {error.message || "please try again later."}</p>}
           </div>
