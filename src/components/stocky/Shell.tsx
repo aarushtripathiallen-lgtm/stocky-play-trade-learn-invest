@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, Menu, Wallet, X } from "lucide-react";
 import { CURRENCIES, useAppState, type Currency } from "@/lib/app-state";
 import { Logo } from "./Logo";
+import { CountUp } from "./CountUp";
 import { Footer, Ticker } from "./Sections";
 import { SplashIntro } from "./SplashIntro";
 import { Tutor } from "./Tutor";
@@ -100,7 +101,7 @@ function TopBar() {
           </span>
           <Link to="/sandbox" className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-primary/30 bg-primary/5 py-1 pl-1 pr-3 font-mono text-xs md:flex" title="Virtual paper balance">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><Wallet className="h-3.5 w-3.5" /></span>
-            {money(equity)} Portfolio
+            <CountUp value={equity} format={(n) => money(n)} /> Portfolio
           </Link>
           <button className="p-2 xl:hidden" onClick={() => setMobile(!mobile)} aria-label="Toggle menu">{mobile ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>

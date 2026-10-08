@@ -288,7 +288,7 @@ export function Footer() {
         </div>
       </div>
       <div className="mx-auto max-w-7xl border-t border-border px-6 py-6 text-xs leading-relaxed text-muted-foreground">
-        <p><strong className="text-foreground">Risk Disclaimer:</strong> STOCKY AI is an educational simulation. All market data, prices and news shown are simulated or delayed and must not be relied upon for trading. Paper trades involve no real money. Nothing on this platform constitutes investment, legal or tax advice. Investing in securities involves risk, including possible loss of principal. Past performance does not guarantee future results. Consult a licensed financial advisor before making investment decisions.</p>
+        <p><strong className="text-foreground">Risk Disclaimer:</strong> STOCKY AI is an educational simulation. Market data and news come from Yahoo Finance, may be delayed, and must not be relied upon for trading. Paper trades involve no real money. Nothing on this platform constitutes investment, legal or tax advice. Investing in securities involves risk, including possible loss of principal. Past performance does not guarantee future results. Consult a licensed financial advisor before making investment decisions.</p>
         <p className="mt-3">Designed and Developed by Aarush Tripathi and Team | Stocky AI Capstone Project Aligned with UN SDG-8</p>
       </div>
       <Dialog open={legal !== null} onOpenChange={(o) => !o && setLegal(null)}>

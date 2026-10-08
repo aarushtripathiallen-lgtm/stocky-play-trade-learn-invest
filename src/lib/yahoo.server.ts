@@ -17,7 +17,7 @@ async function getSession(): Promise<Session> {
 }
 
 async function getJson(url: string, auth = false): Promise<unknown> {
-  const headers: Record<string, string> = { "User-Agent": UA, Accept: "application/json" };
+  const headers: { "User-Agent": string; Accept: string; Cookie?: string } = { "User-Agent": UA, Accept: "application/json" };
   let u = url;
   if (auth) {
     const s = await getSession();
@@ -39,12 +39,13 @@ async function fxRates() {
   await Promise.all(pairs.map(async (c) => {
     try { rates[c] = (await chartMeta(`${c}=X`)).price; } catch {}
   }));
-  rates.GBp = (rates.GBP ?? 0.79) * 100; // LSE quotes in pence
+  rates["GBp"] = (rates["GBP"] ?? 0.79) * 100; // LSE quotes in pence
   fxCache = { at: Date.now(), rates };
   return rates;
 }
 
-type ChartJson = { chart: { result?: { meta: Record<string, number | string>; timestamp?: number[]; indicators: { quote: { close: (number | null)[] }[] } }[] } };
+type Meta = { regularMarketPrice?: number; chartPreviousClose?: number; previousClose?: number; currency?: string; longName?: string; shortName?: string; fullExchangeName?: string; exchangeName?: string };
+type ChartJson = { chart: { result?: { meta: Meta; timestamp?: number[]; indicators: { quote: { close: (number | null)[] }[] } }[] } };
 
 async function chartMeta(symbol: string) {
   const j = (await getJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`)) as ChartJson;
@@ -93,7 +94,7 @@ export async function fetchFundamentals(symbol: string) {
   const r = j.quoteSummary.result?.[0];
   if (!r) return null;
   const v = (mod: string, key: string) => r[mod]?.[key]?.raw;
-  const name = (r.price as unknown as { longName?: string; shortName?: string; currency?: string } | undefined);
+  const name = (r["price"] as unknown as { longName?: string; shortName?: string; currency?: string } | undefined);
   return {
     symbol,
     name: name?.longName ?? name?.shortName ?? symbol,

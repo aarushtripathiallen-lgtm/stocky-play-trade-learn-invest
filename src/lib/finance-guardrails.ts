@@ -36,6 +36,9 @@ const FINANCE_TERMS = [
   "saving", "budget", "tax", "retire", "ipo", "short sell", "option", "futures", "crypto", "bitcoin", "bull",
   "bear", "recession", "sentiment", "price", "loan", "debt", "credit", "bank", "sip", "candlestick", "volatil",
   "sandbox", "paper trad", "diversif", "hedge", "yield",
+  "p&l", "pnl", "profit and loss", "margin", "free cash flow", "fcf", "roi", "cagr", "eps", "p/e", "target price",
+  "scenario", "dcf", "discounted cash", "market cap", "multiple", "growth rate", "compound", "unrealized", "realized",
+  "wallet", "balance", "net worth", "nvidia", "apple", "tesla", "microsoft", "reliance", "infosys", "amazon", "google", "alphabet", "meta",
   // Spanish / Portuguese / French / German / Swahili (common roots)
   "acci", "bolsa", "mercado", "inver", "dinero", "ahorro", "ações", "investimento", "dinheiro", "finan",
   "bourse", "marché", "action", "épargne", "argent", "aktie", "börse", "geld", "anleih", "hisa", "fedha", "soko",
@@ -43,6 +46,24 @@ const FINANCE_TERMS = [
   "शेयर", "बाज़ार", "बाजार", "निवेश", "पैसा", "वित्त", "ट्रेडिंग", "株", "投資", "市場", "金融", "股票", "投资", "市场",
   "سهم", "أسهم", "سوق", "استثمار", "مال", "শেয়ার", "বাজার", "বিনিয়োগ", "பங்கு", "சந்தை", "முதலீடு", "நிதி",
 ];
+
+const STOP = new Set(["I", "A", "AN", "THE", "OK", "RSI", "MACD", "EPS", "CAGR", "ROI", "PE", "USD", "INR", "EUR", "GDP", "IPO", "ETF", "FCF", "DCF", "AI", "SIP", "PNL", "YOY", "TTM", "CEO", "USA", "US", "UK", "EU", "VS", "IS", "IT", "OR", "AND", "TO", "OF", "IN", "ON", "MY", "ME", "DO", "BE", "NO", "SO"]);
+const NAMES: Record<string, string> = { nvidia: "NVDA", apple: "AAPL", tesla: "TSLA", microsoft: "MSFT", amazon: "AMZN", google: "GOOGL", alphabet: "GOOGL", meta: "META", netflix: "NFLX", reliance: "RELIANCE.NS", infosys: "INFY.NS", tcs: "TCS.NS", "hdfc bank": "HDFCBANK.NS", toyota: "7203.T", sony: "6758.T", bitcoin: "BTC-USD" };
+
+/** Ticker symbols mentioned in a message (e.g. NVDA, $AAPL, RELIANCE.NS, ^NSEI, or company names). */
+export function extractTickers(text: string, max = 3): string[] {
+  const found = new Set<string>();
+  for (const m of text.matchAll(/(?:\$|\^)?\b[A-Z][A-Z0-9]{0,9}(?:[.\-=][A-Z]{1,4})?\b/g)) {
+    const raw = m[0];
+    const sym = raw.replace(/^\$/, "");
+    const hasSuffix = /[.\-=]/.test(sym) || raw.startsWith("$") || raw.startsWith("^");
+    if (!hasSuffix && (sym.length < 2 || STOP.has(sym))) continue;
+    found.add(sym);
+  }
+  const lower = text.toLowerCase();
+  for (const [n, t] of Object.entries(NAMES)) if (lower.includes(n)) found.add(t);
+  return [...found].slice(0, max);
+}
 
 export type TopicVerdict = "greeting" | "finance" | "off-topic";
 
@@ -52,6 +73,7 @@ export function classifyTopic(value: string): TopicVerdict {
   const words = q.split(" ");
   const isGreeting = GREETINGS.some((g) => q === g || (q.startsWith(`${g} `) && words.length <= 4));
   if (FINANCE_TERMS.some((term) => q.includes(term))) return "finance";
+  if (/(?:^|\s)[$^][a-z]{1,10}|\b[a-z0-9]{1,12}\.(ns|bo|l|t|pa|as|hk|de)\b|\b[a-z]{2,5}-usd\b/.test(q)) return "finance";
   if (isGreeting) return "greeting";
   return "off-topic";
 }

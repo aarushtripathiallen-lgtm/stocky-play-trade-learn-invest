@@ -20,6 +20,7 @@ const BLOCKS = [
   { icon: Brain, t: "AI & Chatbot Engine", pts: [
     "Large language model served through a secure server-side AI gateway — API keys never reach the browser.",
     "Custom system prompt defines the Stocky AI Assistant as an educational financial tutor, aware of the chart you are viewing.",
+    "When a question mentions a ticker, live fundamentals are fetched and injected into the prompt; every number is tagged LIVE, CALCULATED or SCENARIO.",
     "Replies stream token-by-token in the language you pick (12 supported), with greetings answered by a warm introduction.",
   ] },
   { icon: ShieldCheck, t: "Financial Guardrails", pts: [
@@ -30,7 +31,8 @@ const BLOCKS = [
   { icon: Database, t: "Data Pipelines & NLP", pts: [
     "Headlines (Reuters, Bloomberg, FT, Economic Times, Nikkei, CNBC) are labelled Bullish, Bearish or Neutral with a 0–100 impact score.",
     "Market explorer uses yfinance-style symbols (^GSPC, ^NSEI, RELIANCE.NS, BTC-USD…) across five regions.",
-    "Prices, charts and news in this capstone build are simulated with a deterministic random walk, refreshed every 2 seconds; RSI(14), MACD(12,26,9) and 20/50 moving averages are computed in the browser.",
+    "Live prices, price history, fundamentals (market cap, P/E, EPS, growth, margins) and news come from Yahoo Finance — the same source the yfinance library uses — via the app server. RSI(14), MACD(12,26,9) and 20/50 moving averages are computed from real closes.",
+    "Each new headline is scored by AI for sentiment (−1 to +1) and impact (High/Medium/Low), refreshed every 60 seconds.",
   ] },
   { icon: Layers, t: "Tech Stack & UI", pts: [
     "React 19 with TanStack Start (file-based routing, server routes) and TypeScript.",
