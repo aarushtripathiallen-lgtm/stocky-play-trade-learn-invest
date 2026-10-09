@@ -101,7 +101,7 @@ function TopBar() {
           </span>
           <Link to="/sandbox" className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-primary/30 bg-primary/5 py-1 pl-1 pr-3 font-mono text-xs md:flex" title="Virtual paper balance">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><Wallet className="h-3.5 w-3.5" /></span>
-            <CountUp value={equity} format={(n) => money(n)} /> Portfolio
+            <CountUp value={equity} format={(n) => money(n)} /><span className="hidden 2xl:inline"> Portfolio</span>
           </Link>
           <button className="p-2 xl:hidden" onClick={() => setMobile(!mobile)} aria-label="Toggle menu">{mobile ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
