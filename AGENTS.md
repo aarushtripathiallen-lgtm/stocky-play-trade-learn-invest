@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep financial-topic enforcement in the shared guardrail module and apply it in both the chat client and server endpoint, so direct requests cannot bypass the tutor scope.
+- MCP server lives in src/lib/mcp/ (one tool per file, registered in index.ts, mounted at /mcp via mcpPlugin); it is public by user choice, so tools must only expose public market data — never user or privileged data.

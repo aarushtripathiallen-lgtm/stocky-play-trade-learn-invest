@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as MarketsRouteImport } from './routes/markets'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as SandboxRouteImport } from './routes/sandbox'
 import { Route as TutorRouteImport } from './routes/tutor'
 import { Route as UnderTheHoodRouteImport } from './routes/under-the-hood'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 
 const IndexRoute = IndexRouteImport.update({
@@ -31,6 +33,11 @@ const AboutRoute = AboutRouteImport.update({
 const MarketsRoute = MarketsRouteImport.update({
   id: '/markets',
   path: '/markets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsRoute = NewsRouteImport.update({
@@ -53,6 +60,12 @@ const UnderTheHoodRoute = UnderTheHoodRouteImport.update({
   path: '/under-the-hood',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -63,20 +76,24 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/markets': typeof MarketsRoute
+  '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/markets': typeof MarketsRoute
+  '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRoutesById {
@@ -84,10 +101,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/markets': typeof MarketsRoute
+  '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRouteTypes {
@@ -96,30 +115,36 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/markets'
+    | '/mcp'
     | '/news'
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
+    | '/.well-known/oauth-protected-resource'
     | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/markets'
+    | '/mcp'
     | '/news'
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
+    | '/.well-known/oauth-protected-resource'
     | '/api/chat'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/markets'
+    | '/mcp'
     | '/news'
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
+    | '/.well-known/oauth-protected-resource'
     | '/api/chat'
   fileRoutesById: FileRoutesById
 }
@@ -127,10 +152,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   MarketsRoute: typeof MarketsRoute
+  McpRoute: typeof McpRoute
   NewsRoute: typeof NewsRoute
   SandboxRoute: typeof SandboxRoute
   TutorRoute: typeof TutorRoute
   UnderTheHoodRoute: typeof UnderTheHoodRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiChatRoute: typeof ApiChatRoute
 }
 
@@ -155,6 +182,13 @@ declare module '@tanstack/react-router' {
       path: '/markets'
       fullPath: '/markets'
       preLoaderRoute: typeof MarketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/news': {
@@ -185,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnderTheHoodRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -199,10 +240,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   MarketsRoute: MarketsRoute,
+  McpRoute: McpRoute,
   NewsRoute: NewsRoute,
   SandboxRoute: SandboxRoute,
   TutorRoute: TutorRoute,
   UnderTheHoodRoute: UnderTheHoodRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport

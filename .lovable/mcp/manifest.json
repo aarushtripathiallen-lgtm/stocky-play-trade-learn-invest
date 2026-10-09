@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "sdk_version": "3.0.5",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "pixel-perfect-pixels",
+      "version": "0.1.0",
+      "title": "Pixel Perfect Pixels"
+    },
+    "tools": [
+      {
+        "name": "get_quotes",
+        "title": "Get live quotes",
+        "description": "Get current price, daily change % and USD price for up to 10 Yahoo Finance symbols (e.g. NVDA, RELIANCE.NS, ^GSPC).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "symbols": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "description": "Yahoo Finance ticker symbols."
+            }
+          },
+          "required": [
+            "symbols"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_fundamentals",
+        "title": "Get company fundamentals",
+        "description": "Get price, market cap, trailing/forward P/E, EPS, revenue growth and gross margin for one stock.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "description": "Yahoo Finance ticker, e.g. AAPL or TCS.NS."
+            }
+          },
+          "required": [
+            "symbol"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_price_history",
+        "title": "Get price history",
+        "description": "Get closing-price history for a symbol over 1D, 1W, 1M or 1Y.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "description": "Yahoo Finance ticker."
+            },
+            "timeframe": {
+              "type": "string",
+              "enum": [
+                "1D",
+                "1W",
+                "1M",
+                "1Y"
+              ],
+              "description": "Time range."
+            }
+          },
+          "required": [
+            "symbol",
+            "timeframe"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_news",
+        "title": "Get market news",
+        "description": "Get the latest news headlines for a ticker or market topic.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Ticker or topic, e.g. NVDA or ^NSEI."
+            }
+          },
+          "required": [
+            "symbol"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
