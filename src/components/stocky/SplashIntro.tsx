@@ -1,20 +1,29 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Network } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const SESSION_KEY = "stocky-splash-seen";
 
 export function SplashIntro() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const exitTimer = useRef<number | undefined>(undefined);
+  const dismissed = useRef(false);
 
-  const dismiss = () => {
-    if (leaving) return;
+  const dismiss = useCallback(() => {
+    if (dismissed.current) return;
+    dismissed.current = true;
+    try { sessionStorage.setItem(SESSION_KEY, "true"); } catch { /* Storage may be blocked. */ }
     setLeaving(true);
-    window.setTimeout(() => setVisible(false), 650);
-  };
+    exitTimer.current = window.setTimeout(() => setVisible(false), 650);
+  }, []);
 
   useEffect(() => {
+    try { if (sessionStorage.getItem(SESSION_KEY) === "true") return; } catch { /* Still allow the intro to be skipped. */ }
+    setVisible(true);
     const timer = window.setTimeout(dismiss, 3000);
-    return () => window.clearTimeout(timer);
-  }, []);
+    return () => { window.clearTimeout(timer); window.clearTimeout(exitTimer.current); };
+  }, [dismiss]);
 
   if (!visible) return null;
 
@@ -25,9 +34,9 @@ export function SplashIntro() {
       aria-label="Introducing Stocky AI"
     >
       <div className="splash-grid" aria-hidden="true" />
-      <button type="button" onClick={dismiss} className="splash-skip">
+      <Button variant="ghost" type="button" onClick={dismiss} className="splash-skip">
         Skip Intro
-      </button>
+      </Button>
       <div className="splash-content">
         <div className="splash-node" aria-hidden="true">
           <Network className="h-9 w-9" strokeWidth={1.5} />
