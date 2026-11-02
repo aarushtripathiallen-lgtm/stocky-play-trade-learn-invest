@@ -5,12 +5,8 @@ import { useRealQuotes } from "@/lib/use-quotes";
 import { CountUp } from "./CountUp";
 import { SectionHead } from "./Sections";
 import { PORTFOLIO_EVENT, useAppState } from "@/lib/app-state";
+import { equityDomain, executeTrade, freshPortfolio as fresh, START_CAPITAL, type PortfolioState as State, type Snap } from "@/lib/portfolio";
 
-type Pos = { qty: number; cost: number };
-type Snap = { t: number; v: number };
-type State = { cash: number; positions: Record<string, Pos>; history: Snap[]; log: string[] };
-const START_CAPITAL = 100_000;
-const fresh = (): State => ({ cash: START_CAPITAL, positions: {}, history: [{ t: Date.now(), v: START_CAPITAL }], log: [] });
 const RANGES = { "1D": 864e5, "1W": 6048e5, "1M": 2592e6, ALL: Infinity } as const;
 const KEY = "stocky-portfolio-v2";
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
@@ -38,23 +34,17 @@ export function Sandbox() {
   const equityRef = useRef(equity);
   equityRef.current = equity;
   useEffect(() => {
-    if (!loaded || !ready) return;
+    if (!loaded || !ready || holdings.length === 0) return;
     const id = setInterval(() => setS((p) => ({ ...p, history: [...p.history, { t: Date.now(), v: equityRef.current }].slice(-3000) })), 5000);
     return () => clearInterval(id);
-  }, [loaded, ready]);
+  }, [loaded, ready, holdings.length]);
 
   useEffect(() => { if (loaded) window.dispatchEvent(new CustomEvent(PORTFOLIO_EVENT, { detail: equity })); }, [loaded, Math.round(equity)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const trade = (side: "BUY" | "SELL") => {
-    const p = price(sym), cost = p * qty, pos = s.positions[sym];
-    if (qty <= 0 || !live[sym]) return setMsg(live[sym] ? "" : "Waiting for a live price…");
-    if (side === "BUY" && cost > s.cash) return setMsg("Insufficient virtual cash.");
-    if (side === "SELL" && (!pos || pos.qty < qty)) return setMsg("You don't hold enough shares.");
-    const positions = { ...s.positions };
-    if (side === "BUY") positions[sym] = { qty: (pos?.qty ?? 0) + qty, cost: ((pos?.cost ?? 0) * (pos?.qty ?? 0) + cost) / ((pos?.qty ?? 0) + qty) };
-    else if (pos!.qty === qty) delete positions[sym];
-    else positions[sym] = { cost: pos!.cost, qty: pos!.qty - qty };
-    setS({ ...s, cash: s.cash + (side === "BUY" ? -cost : cost), positions, history: [...s.history, { t: Date.now(), v: s.cash + (side === "BUY" ? -cost : cost) + Object.entries(positions).reduce((a, [k, p]) => a + p.qty * price(k), 0) }], log: [`${side} ${qty} ${sym} @ ${p.toFixed(2)}`, ...s.log].slice(0, 6) });
+    if (!live[sym]) return setMsg("Waiting for a live price…");
+    try { setS(executeTrade(s, side, sym, qty, price, Date.now())); }
+    catch (error) { return setMsg(error instanceof Error ? error.message : "Trade could not be completed."); }
     setMsg(`${side === "BUY" ? "Bought" : "Sold"} ${qty} ${sym} — risk-free!`);
   };
 
@@ -62,7 +52,7 @@ export function Sandbox() {
   const unreal = holdings.reduce((a, h) => a + h.value - h.qty * h.cost, 0);
   const costBasis = holdings.reduce((a, h) => a + h.qty * h.cost, 0);
   const curve = s.history.filter((h) => Date.now() - h.t <= RANGES[range]).map((h) => ({ ...h }));
-  if (ready) curve.push({ t: Date.now(), v: equity });
+  const hasPerformance = s.history.length > 1 && (s.log.length > 0 || holdings.length > 0 || s.history.some((h) => h.v !== START_CAPITAL));
   const curveColor = equity >= START_CAPITAL ? "var(--bull)" : "var(--bear)";
   const pie = [{ name: "Cash", value: s.cash }, ...holdings.map((h) => ({ name: h.k, value: h.value }))];
 
@@ -104,14 +94,14 @@ export function Sandbox() {
           </div>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">Live Yahoo Finance prices, converted to USD · {updatedAt ? `updated ${new Date(updatedAt).toLocaleTimeString()}` : "loading prices…"}</p>
           <div className="mt-3 h-56">
-            <ResponsiveContainer>
+            {!hasPerformance ? <div className="flex h-full flex-col items-center justify-center gap-2 text-center"><p className="font-medium">No recorded trading performance yet</p><p className="max-w-sm text-sm text-muted-foreground">Starting balance: {fmt(START_CAPITAL)}. Your first completed trade starts the equity history; gains and losses reflect actual recorded portfolio values.</p></div> : curve.length < 2 ? <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Not enough recorded snapshots in this range.</div> : <ResponsiveContainer>
               <AreaChart data={curve}>
                 <defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={curveColor} stopOpacity={0.4} /><stop offset="1" stopColor={curveColor} stopOpacity={0} /></linearGradient></defs>
-                <YAxis domain={["auto", "auto"]} orientation="right" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} width={70} />
+                <YAxis domain={equityDomain(curve)} tickFormatter={(v: number) => money(v, 0)} orientation="right" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} width={95} />
                 <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }} formatter={(v) => fmt(Number(v))} labelFormatter={(_, p) => (p[0] ? new Date((p[0].payload as Snap).t).toLocaleString() : "")} />
-                <XAxis dataKey="t" hide /><ReferenceLine y={START_CAPITAL} stroke="var(--muted-foreground)" strokeDasharray="3 3" /><Area dataKey="v" stroke={curveColor} strokeWidth={2} fill="url(#eq)" isAnimationActive={false} />
+                <XAxis dataKey="t" type="number" domain={["dataMin", "dataMax"]} tickFormatter={(t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })} minTickGap={40} tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} /><ReferenceLine y={START_CAPITAL} stroke="var(--muted-foreground)" strokeDasharray="3 3" /><Area dataKey="v" stroke={curveColor} strokeWidth={2} fill="url(#eq)" isAnimationActive={false} />
               </AreaChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer>}
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="h-44">
