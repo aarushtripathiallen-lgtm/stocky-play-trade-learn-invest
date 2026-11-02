@@ -56,7 +56,7 @@ What the user currently sees on screen (simulated data): ${context || "n/a"}${li
             const remedy = status === 402 ? "\n\nLive AI replies are paused because AI credits are exhausted. The app owner needs to add credits to restore them."
               : status === 429 ? "\n\nThe AI service is rate limited. Please wait before starting a new request."
               : "\n\nThe upstream AI service could not complete the request. You can try a new request later.";
-            return educationalFallback(latestUserMessage, { language, liveAvailable: live.length > 0 }) + remedy;
+            return educationalFallback(latestUserMessage, { ...(language ? { language } : {}), liveAvailable: live.length > 0 }) + remedy;
           },
         );
         return call.response();

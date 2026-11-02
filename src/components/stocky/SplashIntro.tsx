@@ -7,7 +7,7 @@ const SESSION_KEY = "stocky-splash-seen";
 export function SplashIntro() {
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const exitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const exitTimer = useRef<number | undefined>(undefined);
   const dismissed = useRef(false);
 
   const dismiss = useCallback(() => {
