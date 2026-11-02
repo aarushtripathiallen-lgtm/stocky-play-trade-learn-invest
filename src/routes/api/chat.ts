@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, type UIMessage } from "ai";
 import { extractTickers, isFinanceQuestion, refusalFor } from "@/lib/finance-guardrails";
+import { educationalFallback } from "@/lib/ai/educational-fallback";
 
 export const Route = createFileRoute("/api/chat")({
   server: {
@@ -50,6 +51,13 @@ What the user currently sees on screen (simulated data): ${context || "n/a"}${li
           modelMessages,
           system,
           live[0] ? { ticker: live[0].symbol, price: live[0].price, pe: live[0].trailingPE ?? live[0].forwardPE ?? null, currency: live[0].currency } : undefined,
+          (error) => {
+            const status = error && typeof error === "object" && "statusCode" in error ? error.statusCode : undefined;
+            const remedy = status === 402 ? "\n\nLive AI replies are paused because AI credits are exhausted. The app owner needs to add credits to restore them."
+              : status === 429 ? "\n\nThe AI service is rate limited. Please wait before starting a new request."
+              : "\n\nThe upstream AI service could not complete the request. You can try a new request later.";
+            return educationalFallback(latestUserMessage, { language, liveAvailable: live.length > 0 }) + remedy;
+          },
         );
         return call.response();
       },
