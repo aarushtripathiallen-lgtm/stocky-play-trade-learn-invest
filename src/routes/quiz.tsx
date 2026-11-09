@@ -10,7 +10,7 @@ const LEVELS = ["novice", "investor", "pro"] as const;
 
 export const Route = createFileRoute("/quiz")({
   validateSearch: (s: Record<string, unknown>): { level?: QuizLevel } =>
-    LEVELS.includes(s.level as QuizLevel) ? { level: s.level as QuizLevel } : {},
+    LEVELS.includes(s["level"] as QuizLevel) ? { level: s["level"] as QuizLevel } : {},
   head: () => ({
     meta: [
       { title: "Quiz Arena — STOCKY AI" },
