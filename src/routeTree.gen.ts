@@ -14,11 +14,14 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as MarketsRouteImport } from './routes/markets'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as NewsRouteImport } from './routes/news'
+import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as SandboxRouteImport } from './routes/sandbox'
 import { Route as TutorRouteImport } from './routes/tutor'
 import { Route as UnderTheHoodRouteImport } from './routes/under-the-hood'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as LearnIndexRouteImport } from './routes/learn.index'
+import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,6 +46,11 @@ const McpRoute = McpRouteImport.update({
 const NewsRoute = NewsRouteImport.update({
   id: '/news',
   path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SandboxRoute = SandboxRouteImport.update({
@@ -71,6 +79,16 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnIndexRoute = LearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnSlugRoute = LearnSlugRouteImport.update({
+  id: '/learn/$slug',
+  path: '/learn/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -78,11 +96,14 @@ export interface FileRoutesByFullPath {
   '/markets': typeof MarketsRoute
   '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
+  '/quiz': typeof QuizRoute
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/learn/': typeof LearnIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -90,11 +111,14 @@ export interface FileRoutesByTo {
   '/markets': typeof MarketsRoute
   '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
+  '/quiz': typeof QuizRoute
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/learn': typeof LearnIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -103,11 +127,14 @@ export interface FileRoutesById {
   '/markets': typeof MarketsRoute
   '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
+  '/quiz': typeof QuizRoute
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/learn/': typeof LearnIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,11 +144,14 @@ export interface FileRouteTypes {
     | '/markets'
     | '/mcp'
     | '/news'
+    | '/quiz'
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/learn/$slug'
+    | '/learn/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -129,11 +159,14 @@ export interface FileRouteTypes {
     | '/markets'
     | '/mcp'
     | '/news'
+    | '/quiz'
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/learn/$slug'
+    | '/learn'
   id:
     | '__root__'
     | '/'
@@ -141,11 +174,14 @@ export interface FileRouteTypes {
     | '/markets'
     | '/mcp'
     | '/news'
+    | '/quiz'
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/learn/$slug'
+    | '/learn/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -154,11 +190,14 @@ export interface RootRouteChildren {
   MarketsRoute: typeof MarketsRoute
   McpRoute: typeof McpRoute
   NewsRoute: typeof NewsRoute
+  QuizRoute: typeof QuizRoute
   SandboxRoute: typeof SandboxRoute
   TutorRoute: typeof TutorRoute
   UnderTheHoodRoute: typeof UnderTheHoodRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiChatRoute: typeof ApiChatRoute
+  LearnSlugRoute: typeof LearnSlugRoute
+  LearnIndexRoute: typeof LearnIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -198,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sandbox': {
       id: '/sandbox'
       path: '/sandbox'
@@ -233,6 +279,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/': {
+      id: '/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof LearnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/$slug': {
+      id: '/learn/$slug'
+      path: '/learn/$slug'
+      fullPath: '/learn/$slug'
+      preLoaderRoute: typeof LearnSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -242,12 +302,15 @@ const rootRouteChildren: RootRouteChildren = {
   MarketsRoute: MarketsRoute,
   McpRoute: McpRoute,
   NewsRoute: NewsRoute,
+  QuizRoute: QuizRoute,
   SandboxRoute: SandboxRoute,
   TutorRoute: TutorRoute,
   UnderTheHoodRoute: UnderTheHoodRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiChatRoute: ApiChatRoute,
+  LearnSlugRoute: LearnSlugRoute,
+  LearnIndexRoute: LearnIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
