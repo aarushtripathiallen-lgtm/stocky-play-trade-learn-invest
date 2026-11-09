@@ -40,6 +40,8 @@ const TABS: { label: string; to: string; mega?: Mega }[] = [
   { label: "News & Sentiment", to: "/news" },
   { label: "Sandbox", to: "/sandbox" },
   { label: "AI Tutor", to: "/tutor" },
+  { label: "Learn", to: "/learn" },
+  { label: "Quiz", to: "/quiz" },
   { label: "About & SDG-8", to: "/about", mega: ABOUT_MENU },
   { label: "Under the Hood", to: "/under-the-hood" },
 ];
