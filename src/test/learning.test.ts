@@ -13,9 +13,9 @@ describe("curriculum", () => {
     for (const l of ALL_LESSONS) expect(lessonWordCount(l), l.slug).toBeGreaterThanOrEqual(200);
   });
   it("prev/next navigation is correct at the ends", () => {
-    expect(lessonNeighbours(ALL_LESSONS[0].slug).prev).toBeNull();
-    expect(lessonNeighbours(ALL_LESSONS[0].slug).next?.slug).toBe(ALL_LESSONS[1].slug);
-    expect(lessonNeighbours(ALL_LESSONS[34].slug).next).toBeNull();
+    expect(lessonNeighbours(ALL_LESSONS[0]!.slug).prev).toBeNull();
+    expect(lessonNeighbours(ALL_LESSONS[0]!.slug).next?.slug).toBe(ALL_LESSONS[1]!.slug);
+    expect(lessonNeighbours(ALL_LESSONS[34]!.slug).next).toBeNull();
   });
 });
 
@@ -48,10 +48,10 @@ describe("progress tracking", () => {
   beforeEach(() => { localStorage.clear(); reloadLearnProgress(); });
 
   it("duplicate completions do not increase the count", () => {
-    const s1 = applyLessonCompletion(EMPTY_PROGRESS, ALL_LESSONS[0].slug);
-    const s2 = applyLessonCompletion(s1, ALL_LESSONS[0].slug);
+    const s1 = applyLessonCompletion(EMPTY_PROGRESS, ALL_LESSONS[0]!.slug);
+    const s2 = applyLessonCompletion(s1, ALL_LESSONS[0]!.slug);
     expect(deriveStats(s2).completed).toBe(1);
-    expect(deriveStats(s2).recommendedSlug).toBe(ALL_LESSONS[1].slug);
+    expect(deriveStats(s2).recommendedSlug).toBe(ALL_LESSONS[1]!.slug);
   });
   it("latest and best quiz scores are tracked separately", () => {
     let s = applyQuizResult(EMPTY_PROGRESS, "novice", 5, 6).state;
@@ -66,7 +66,7 @@ describe("progress tracking", () => {
   });
   it("completing Module 1 unlocks Market Basics Mastered", () => {
     let s = EMPTY_PROGRESS;
-    for (const l of MODULES[0].lessons) s = applyLessonCompletion(s, l.slug);
+    for (const l of MODULES[0]!.lessons) s = applyLessonCompletion(s, l.slug);
     expect(s.achievements).toContain("market-basics");
     expect(s.achievements).not.toContain("fundamental-analyst");
   });
@@ -85,8 +85,8 @@ describe("progress tracking", () => {
       .toMatchObject({ completedLessons: [], quizAttempts: 0, quizScores: { novice: { latest: 100, best: 0 } } });
   });
   it("progress persists across a reload", () => {
-    completeLesson(ALL_LESSONS[2].slug);
+    completeLesson(ALL_LESSONS[2]!.slug);
     reloadLearnProgress();
-    expect(getLearnProgressSnapshot().completedLessons).toEqual([ALL_LESSONS[2].slug]);
+    expect(getLearnProgressSnapshot().completedLessons).toEqual([ALL_LESSONS[2]!.slug]);
   });
 });

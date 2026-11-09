@@ -10,7 +10,7 @@ const LEVELS = ["novice", "investor", "pro"] as const;
 
 export const Route = createFileRoute("/quiz")({
   validateSearch: (s: Record<string, unknown>): { level?: QuizLevel } =>
-    LEVELS.includes(s.level as QuizLevel) ? { level: s.level as QuizLevel } : {},
+    LEVELS.includes(s["level"] as QuizLevel) ? { level: s["level"] as QuizLevel } : {},
   head: () => ({
     meta: [
       { title: "Quiz Arena — STOCKY AI" },
@@ -76,7 +76,7 @@ function QuizPage() {
           </dl>
           <p className="mt-4 font-mono text-sm">Final score: {correct}/{total}</p>
           {missed.length > 0 && <div className="mt-6"><p className="font-semibold">Concepts to revise</p><ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">{missed.map((q) => <li key={q.id}>{q.topic}</li>)}</ul></div>}
-          {round.unlocked.length > 0 && <p className="mt-6 flex items-center gap-2 text-sm text-primary"><Trophy className="h-4 w-4" /> Achievement unlocked: {round.unlocked.map(achievementTitle).join(", ")}</p>}
+          {round.unlocked && round.unlocked.length > 0 && <p className="mt-6 flex items-center gap-2 text-sm text-primary"><Trophy className="h-4 w-4" /> Achievement unlocked: {round.unlocked.map(achievementTitle).join(", ")}</p>}
           <div className="mt-8 flex flex-wrap gap-3">
             <button onClick={() => start(round.level)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><RotateCcw className="h-4 w-4" /> Retry quiz</button>
             <button onClick={() => setRound(null)} className="glass px-4 py-2 text-sm">Choose another level</button>
@@ -87,7 +87,7 @@ function QuizPage() {
     );
   }
 
-  const q = round.questions[round.index];
+  const q = round.questions[round.index]!;
   const answered = round.picked !== null;
   const choose = (i: number) => {
     if (answered) return; // prevents re-scoring the same question

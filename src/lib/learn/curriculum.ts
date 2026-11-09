@@ -26,8 +26,8 @@ export function lessonNeighbours(slug: string): { prev: Lesson | null; next: Les
   const i = ALL_LESSONS.findIndex((l) => l.slug === slug);
   if (i === -1) return { prev: null, next: null };
   return {
-    prev: i > 0 ? ALL_LESSONS[i - 1] : null,
-    next: i < ALL_LESSONS.length - 1 ? ALL_LESSONS[i + 1] : null,
+    prev: i > 0 ? ALL_LESSONS[i - 1]! : null,
+    next: i < ALL_LESSONS.length - 1 ? ALL_LESSONS[i + 1]! : null,
   };
 }
 

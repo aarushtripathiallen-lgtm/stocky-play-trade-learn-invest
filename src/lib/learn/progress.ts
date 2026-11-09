@@ -61,7 +61,7 @@ export function normalizeProgress(raw: unknown): StoredProgress {
     for (const [level, value] of Object.entries(r.quizScores as Record<string, unknown>)) {
       if (!KNOWN_LEVELS.has(level as QuizLevel) || !value || typeof value !== "object") continue;
       const v = value as Record<string, unknown>;
-      quizScores[level as QuizLevel] = { latest: clampPercent(v.latest), best: clampPercent(v.best) };
+      quizScores[level as QuizLevel] = { latest: clampPercent(v["latest"]), best: clampPercent(v["best"]) };
     }
   }
   return {
