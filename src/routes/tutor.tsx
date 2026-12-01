@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bot, Languages, ShieldCheck } from "lucide-react";
 import { SectionHead } from "@/components/stocky/Sections";
+import { Button } from "@/components/ui/button";
 import { useAppState } from "@/lib/app-state";
 
 export const Route = createFileRoute("/tutor")({
@@ -33,7 +34,10 @@ function TutorPage() {
       <div className="mt-10 flex flex-wrap gap-2">
         {PROMPTS.map((p) => <button key={p} onClick={() => ask(p)} className="rounded-full border border-primary/30 px-4 py-2 text-sm text-primary transition hover:bg-primary/10">{p}</button>)}
       </div>
-      <button onClick={() => setTutorOpen(true)} className="mt-8 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground glow">Open Stocky AI Assistant</button>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button onClick={() => setTutorOpen(true)} className="glow">Open Stocky AI Assistant</Button>
+        <Button asChild variant="outline"><Link to="/glossary">Explore the Financial Glossary</Link></Button>
+      </div>
     </section>
   );
 }

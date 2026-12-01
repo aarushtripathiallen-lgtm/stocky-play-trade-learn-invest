@@ -20,6 +20,8 @@ import { Route as TutorRouteImport } from './routes/tutor'
 import { Route as UnderTheHoodRouteImport } from './routes/under-the-hood'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as GlossaryIndexRouteImport } from './routes/glossary.index'
+import { Route as GlossarySlugRouteImport } from './routes/glossary.$slug'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 
@@ -79,6 +81,16 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GlossaryIndexRoute = GlossaryIndexRouteImport.update({
+  id: '/glossary/',
+  path: '/glossary/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GlossarySlugRoute = GlossarySlugRouteImport.update({
+  id: '/glossary/$slug',
+  path: '/glossary/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnIndexRoute = LearnIndexRouteImport.update({
   id: '/learn/',
   path: '/learn/',
@@ -102,7 +114,9 @@ export interface FileRoutesByFullPath {
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/glossary/$slug': typeof GlossarySlugRoute
   '/learn/$slug': typeof LearnSlugRoute
+  '/glossary/': typeof GlossaryIndexRoute
   '/learn/': typeof LearnIndexRoute
 }
 export interface FileRoutesByTo {
@@ -117,7 +131,9 @@ export interface FileRoutesByTo {
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/glossary/$slug': typeof GlossarySlugRoute
   '/learn/$slug': typeof LearnSlugRoute
+  '/glossary': typeof GlossaryIndexRoute
   '/learn': typeof LearnIndexRoute
 }
 export interface FileRoutesById {
@@ -133,7 +149,9 @@ export interface FileRoutesById {
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/glossary/$slug': typeof GlossarySlugRoute
   '/learn/$slug': typeof LearnSlugRoute
+  '/glossary/': typeof GlossaryIndexRoute
   '/learn/': typeof LearnIndexRoute
 }
 export interface FileRouteTypes {
@@ -150,7 +168,9 @@ export interface FileRouteTypes {
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/glossary/$slug'
     | '/learn/$slug'
+    | '/glossary/'
     | '/learn/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -165,7 +185,9 @@ export interface FileRouteTypes {
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/glossary/$slug'
     | '/learn/$slug'
+    | '/glossary'
     | '/learn'
   id:
     | '__root__'
@@ -180,7 +202,9 @@ export interface FileRouteTypes {
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/glossary/$slug'
     | '/learn/$slug'
+    | '/glossary/'
     | '/learn/'
   fileRoutesById: FileRoutesById
 }
@@ -196,7 +220,9 @@ export interface RootRouteChildren {
   UnderTheHoodRoute: typeof UnderTheHoodRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiChatRoute: typeof ApiChatRoute
+  GlossarySlugRoute: typeof GlossarySlugRoute
   LearnSlugRoute: typeof LearnSlugRoute
+  GlossaryIndexRoute: typeof GlossaryIndexRoute
   LearnIndexRoute: typeof LearnIndexRoute
 }
 
@@ -279,6 +305,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/glossary/': {
+      id: '/glossary/'
+      path: '/glossary'
+      fullPath: '/glossary/'
+      preLoaderRoute: typeof GlossaryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glossary/$slug': {
+      id: '/glossary/$slug'
+      path: '/glossary/$slug'
+      fullPath: '/glossary/$slug'
+      preLoaderRoute: typeof GlossarySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn/': {
       id: '/learn/'
       path: '/learn'
@@ -309,7 +349,9 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiChatRoute: ApiChatRoute,
+  GlossarySlugRoute: GlossarySlugRoute,
   LearnSlugRoute: LearnSlugRoute,
+  GlossaryIndexRoute: GlossaryIndexRoute,
   LearnIndexRoute: LearnIndexRoute,
 }
 export const routeTree = rootRouteImport

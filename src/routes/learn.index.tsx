@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Award, BookOpen, CheckCircle2, Circle, GraduationCap, Info, Trophy } from "lucide-react";
+import { Award, BookOpen, CheckCircle2, Circle, GraduationCap, Info, Search, Trophy } from "lucide-react";
 import { SectionHead } from "@/components/stocky/Sections";
+import { Button } from "@/components/ui/button";
 import { MODULES, getLessonBySlug, type Difficulty } from "@/lib/learn/curriculum";
 import { ACHIEVEMENTS, useLearningProgress } from "@/lib/learn/progress";
 import { QUIZ_LEVELS } from "@/lib/learn/quiz";
@@ -32,6 +33,10 @@ function LearnPage() {
   return (
     <section className="mx-auto max-w-7xl px-6 py-16">
       <SectionHead eyebrow="Learning Centre" title="Learn the Market, Step by Step" sub="Five modules, from how a share works to managing a full portfolio. Read each lesson, mark it complete, then test yourself in the Quiz Arena." />
+
+      <Button asChild variant="outline" className="mb-8">
+        <Link to="/glossary"><Search aria-hidden="true" /> Look up a financial term</Link>
+      </Button>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1fr_1.3fr]">
         <div className="glass p-6">

@@ -14,3 +14,4 @@
 - Portfolio math lives in the shared pure portfolio module; snapshots must reflect genuine observed values so trades and chart tests use the same calculations.
 - AI recovery transforms the existing UI message stream server-side after guardrails; built-in lessons are used only for eligible upstream failures, preserving normal metadata and streaming.
 - Lessons, quiz bank and learning progress live in src/lib/learn/ (pure functions + one browser-only store); progress pages read it via useLearningProgress so all screens stay consistent and SSR-safe.
+- Glossary entries and pure lookup/filtering live in src/lib/glossary.ts, keeping static education content reusable and SSR-safe across glossary and lesson pages.

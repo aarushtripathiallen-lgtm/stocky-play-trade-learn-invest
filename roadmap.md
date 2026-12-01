@@ -7,3 +7,7 @@
 - [x] Learning Centre with 5 modules / 35 lessons, completion and prev/next.
 - [x] Quiz Arena (Novice/Investor/Pro, 18 questions) with feedback and results.
 - [x] Browser-only versioned progress, best/latest scores, achievements; tests.
+# Phase 3 glossary
+- [x] Searchable A–Z financial glossary with six categories and 60 static entries.
+- [x] Term detail pages, related-term navigation, and Learning Centre / Tutor links.
+- [x] Glossary filtering, route, integration and content tests.

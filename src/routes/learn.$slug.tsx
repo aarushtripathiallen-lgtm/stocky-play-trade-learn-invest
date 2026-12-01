@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lightbulb, Trophy } from "lucide-react";
 import { getLessonBySlug, getModuleForLesson, lessonNeighbours, type Difficulty } from "@/lib/learn/curriculum";
 import { completeLesson, useLearningProgress } from "@/lib/learn/progress";
+import { getGlossaryCategoryForModule } from "@/lib/glossary";
 
 const DIFF_TONE: Record<Difficulty, string> = {
   Beginner: "border-bull/40 bg-bull/10 text-bull",
@@ -40,6 +41,7 @@ function LessonPage() {
   const { slug } = Route.useParams();
   const lesson = getLessonBySlug(slug)!;
   const mod = getModuleForLesson(slug)!;
+  const glossaryCategory = getGlossaryCategoryForModule(mod.id);
   const { prev, next } = lessonNeighbours(slug);
   const { progress } = useLearningProgress();
   const done = progress.completedLessons.includes(slug);
@@ -54,6 +56,11 @@ function LessonPage() {
       </div>
       <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{lesson.title}</h1>
       <p className="mt-4 text-lg text-muted-foreground">{lesson.intro}</p>
+      {glossaryCategory && (
+        <Link to="/glossary" search={{ category: glossaryCategory }} className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+          Browse related financial terms <ArrowRight className="h-4 w-4" />
+        </Link>
+      )}
 
       <div className="mt-10 space-y-8">
         {lesson.sections.map((s) => (

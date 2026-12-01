@@ -137,6 +137,11 @@ export function filterGlossaryEntries(options: {
 }
 
 export function getGlossaryTermsForModule(moduleId: number): GlossaryEntry[] {
+  const category = getGlossaryCategoryForModule(moduleId);
+  return category ? filterGlossaryEntries({ category }) : [];
+}
+
+export function getGlossaryCategoryForModule(moduleId: number): GlossaryCategory | undefined {
   const categoryByModule: Record<number, GlossaryCategory> = {
     1: "Stock Market Fundamentals",
     2: "Technical Analysis",
@@ -144,6 +149,5 @@ export function getGlossaryTermsForModule(moduleId: number): GlossaryEntry[] {
     4: "Investment and Portfolio Management",
     5: "Investment and Portfolio Management",
   };
-  const category = categoryByModule[moduleId];
-  return category ? filterGlossaryEntries({ category }) : [];
+  return categoryByModule[moduleId];
 }
