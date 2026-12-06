@@ -93,10 +93,10 @@ function GlossaryPage() {
           />
         </label>
         <Select
-          value={search.category}
+          value={search.category ?? "all"}
           onValueChange={(value) => updateSearch({ category: value === "all" ? undefined : value as GlossaryCategory })}
         >
-          <SelectTrigger aria-label="Filter by category"><SelectValue placeholder="All categories" /></SelectTrigger>
+          <SelectTrigger aria-label="Filter by category"><SelectValue placeholder="All categories">{search.category ?? "All categories"}</SelectValue></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All categories</SelectItem>
             {GLOSSARY_CATEGORIES.map((category) => <SelectItem key={category} value={category}>{category}</SelectItem>)}
