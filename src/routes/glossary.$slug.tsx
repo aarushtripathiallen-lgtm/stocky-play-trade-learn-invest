@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getGlossaryEntryBySlug, getRelatedGlossaryEntries } from "@/lib/glossary";
+import { getGlossaryEntryBySlug, getGlossaryLessonsForEntry, getRelatedGlossaryEntries } from "@/lib/glossary";
 
 export const Route = createFileRoute("/glossary/$slug")({
   loader: ({ params }) => {
@@ -49,6 +49,7 @@ export const Route = createFileRoute("/glossary/$slug")({
 function GlossaryTermPage() {
   const entry = Route.useLoaderData();
   const related = getRelatedGlossaryEntries(entry);
+  const lessons = getGlossaryLessonsForEntry(entry);
 
   return (
     <article className="mx-auto max-w-4xl px-6 py-12 sm:py-16">
@@ -102,6 +103,20 @@ function GlossaryTermPage() {
           <Button asChild variant="outline" className="mt-5 w-full">
             <Link to="/glossary">Browse all terms</Link>
           </Button>
+          {lessons.length > 0 && (
+            <section className="mt-8 border-t border-border pt-5">
+              <h2 className="flex items-center gap-2 font-semibold"><BookOpen className="h-4 w-4 text-primary" /> From the Learning Centre</h2>
+              <ul className="mt-2">
+                {lessons.map((lesson) => (
+                  <li key={lesson.slug}>
+                    <Link to="/learn/$slug" params={{ slug: lesson.slug }} className="group flex items-start justify-between gap-3 py-3 text-sm hover:text-primary">
+                      <span>{lesson.title}</span><ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </aside>
       </div>
     </article>

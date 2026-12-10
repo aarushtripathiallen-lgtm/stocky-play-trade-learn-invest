@@ -1,3 +1,5 @@
+import { getLessonBySlug, type Lesson } from "@/lib/learn/curriculum";
+
 export const GLOSSARY_CATEGORIES = [
   "Stock Market Fundamentals",
   "Fundamental Analysis",
@@ -150,4 +152,79 @@ export function getGlossaryCategoryForModule(moduleId: number): GlossaryCategory
     5: "Investment and Portfolio Management",
   };
   return categoryByModule[moduleId];
+}
+
+const DEFAULT_LESSON_BY_CATEGORY: Record<GlossaryCategory, string> = {
+  "Stock Market Fundamentals": "what-is-the-stock-market",
+  "Fundamental Analysis": "what-is-fundamental-analysis",
+  "Technical Analysis": "candlestick-charts",
+  "Investment and Portfolio Management": "what-is-a-portfolio",
+  "Trading Terminology": "understanding-stock-prices",
+  "Financial Markets and Instruments": "indian-exchanges-nse-bse-nifty-sensex",
+};
+
+const LESSON_BY_TERM: Record<string, string> = {
+  Stock: "how-stocks-and-shares-work",
+  Share: "how-stocks-and-shares-work",
+  Equity: "how-stocks-and-shares-work",
+  IPO: "how-ipos-work",
+  "IPO Subscription": "how-ipos-work",
+  "Secondary Market": "primary-vs-secondary-markets",
+  "Market Capitalization": "market-capitalization",
+  Liquidity: "liquidity",
+  EPS: "earnings-per-share",
+  "P/E Ratio": "price-to-earnings-ratio",
+  "P/B Ratio": "comparing-companies",
+  ROE: "comparing-companies",
+  ROCE: "comparing-companies",
+  EBITDA: "revenue-and-profitability",
+  Revenue: "revenue-and-profitability",
+  "Net Profit": "revenue-and-profitability",
+  Dividend: "comparing-companies",
+  "Book Value": "comparing-companies",
+  Candlestick: "candlestick-charts",
+  OHLC: "ohlc-explained",
+  "Trading Volume": "trading-volume",
+  "Moving Average": "moving-averages",
+  SMA: "moving-averages",
+  EMA: "moving-averages",
+  RSI: "rsi-and-macd",
+  MACD: "rsi-and-macd",
+  Support: "trends-support-resistance",
+  Resistance: "trends-support-resistance",
+  Portfolio: "what-is-a-portfolio",
+  Diversification: "portfolio-diversification",
+  "Asset Allocation": "asset-allocation",
+  "Risk Tolerance": "understanding-investment-risk",
+  CAGR: "portfolio-performance",
+  SIP: "sip-and-compounding",
+  Compounding: "sip-and-compounding",
+  "Investment Horizon": "investment-horizon",
+  "Capital Gains": "portfolio-performance",
+  "Unrealised Profit and Loss": "portfolio-performance",
+  "Market Order": "understanding-stock-prices",
+  "Limit Order": "understanding-stock-prices",
+  "Stop-Loss": "understanding-investment-risk",
+  "Bid Price": "understanding-stock-prices",
+  "Ask Price": "understanding-stock-prices",
+  Spread: "understanding-stock-prices",
+  Volatility: "market-volatility",
+  "Intraday Trading": "trading-and-demat-accounts",
+  "Delivery Trading": "trading-and-demat-accounts",
+  "Circuit Breaker": "understanding-stock-prices",
+  "NIFTY 50": "indian-exchanges-nse-bse-nifty-sensex",
+  SENSEX: "indian-exchanges-nse-bse-nifty-sensex",
+  NSE: "indian-exchanges-nse-bse-nifty-sensex",
+  BSE: "indian-exchanges-nse-bse-nifty-sensex",
+  "Mutual Fund": "asset-allocation",
+  ETF: "asset-allocation",
+  "Index Fund": "asset-allocation",
+  Bond: "asset-allocation",
+  "Demat Account": "trading-and-demat-accounts",
+};
+
+export function getGlossaryLessonsForEntry(entry: GlossaryEntry): Lesson[] {
+  const slug = LESSON_BY_TERM[entry.term] ?? DEFAULT_LESSON_BY_CATEGORY[entry.category];
+  const lesson = getLessonBySlug(slug);
+  return lesson ? [lesson] : [];
 }

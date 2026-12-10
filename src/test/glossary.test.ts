@@ -3,6 +3,7 @@ import {
   filterGlossaryEntries,
   getGlossaryCategoryForModule,
   getGlossaryEntryBySlug,
+  getGlossaryLessonsForEntry,
   getGlossaryTermsForModule,
   getRelatedGlossaryEntries,
   GLOSSARY_CATEGORIES,
@@ -47,6 +48,17 @@ describe("financial glossary", () => {
       expect(getRelatedGlossaryEntries(entry).map((related) => related.term)).toEqual(entry.relatedTerms);
     }
     expect(getGlossaryEntryBySlug("not-a-financial-term")).toBeUndefined();
+  });
+
+  it("links glossary entries to existing, relevant Learning Centre lessons", () => {
+    for (const entry of GLOSSARY_ENTRIES) {
+      const lessons = getGlossaryLessonsForEntry(entry);
+      expect(lessons.length, entry.term).toBeGreaterThan(0);
+      expect(lessons.every((lesson) => lesson.slug && lesson.title.length > 0)).toBe(true);
+    }
+    const peRatio = GLOSSARY_ENTRIES.find((entry) => entry.term === "P/E Ratio");
+    expect(peRatio).toBeDefined();
+    if (peRatio) expect(getGlossaryLessonsForEntry(peRatio).map((lesson) => lesson.slug)).toContain("price-to-earnings-ratio");
   });
 
   it("maps existing learning modules to their matching glossary subjects", () => {
