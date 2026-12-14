@@ -24,11 +24,31 @@ export type LearningStats = {
 };
 
 export const ACHIEVEMENTS: { id: string; title: string; description: string }[] = [
-  { id: "first-quiz", title: "First Quiz Completed", description: "Finish any quiz round in the Quiz Arena." },
-  { id: "market-basics", title: "Market Basics Mastered", description: "Complete every lesson in Module 1 — Stock Market Fundamentals." },
-  { id: "fundamental-analyst", title: "Fundamental Analyst", description: "Complete every lesson in Module 3 — Fundamental Analysis and Valuation." },
-  { id: "risk-awareness", title: "Risk Awareness Achieved", description: "Complete every lesson in Module 4 — Risk Management and Diversification." },
-  { id: "learning-champion", title: "Financial Learning Champion", description: "Complete all 35 lessons and score at least 70% in any quiz tier." },
+  {
+    id: "first-quiz",
+    title: "First Quiz Completed",
+    description: "Finish any quiz round in the Quiz Arena.",
+  },
+  {
+    id: "market-basics",
+    title: "Market Basics Mastered",
+    description: "Complete every lesson in Module 1 — Stock Market Fundamentals.",
+  },
+  {
+    id: "fundamental-analyst",
+    title: "Fundamental Analyst",
+    description: "Complete every lesson in Module 3 — Fundamental Analysis and Valuation.",
+  },
+  {
+    id: "risk-awareness",
+    title: "Risk Awareness Achieved",
+    description: "Complete every lesson in Module 4 — Risk Management and Diversification.",
+  },
+  {
+    id: "learning-champion",
+    title: "Financial Learning Champion",
+    description: "Complete all 35 lessons and score at least 70% in any quiz tier.",
+  },
 ];
 
 export const EMPTY_PROGRESS: StoredProgress = {
@@ -54,22 +74,42 @@ export function normalizeProgress(raw: unknown): StoredProgress {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ...EMPTY_PROGRESS };
   const r = raw as Partial<StoredProgress> & Record<string, unknown>;
   const completedLessons = Array.isArray(r.completedLessons)
-    ? [...new Set(r.completedLessons.filter((s): s is string => typeof s === "string" && KNOWN_LESSONS.has(s)))]
+    ? [
+        ...new Set(
+          r.completedLessons.filter(
+            (s): s is string => typeof s === "string" && KNOWN_LESSONS.has(s),
+          ),
+        ),
+      ]
     : [];
   const quizScores: StoredProgress["quizScores"] = {};
   if (r.quizScores && typeof r.quizScores === "object" && !Array.isArray(r.quizScores)) {
     for (const [level, value] of Object.entries(r.quizScores as Record<string, unknown>)) {
       if (!KNOWN_LEVELS.has(level as QuizLevel) || !value || typeof value !== "object") continue;
       const v = value as Record<string, unknown>;
-      quizScores[level as QuizLevel] = { latest: clampPercent(v["latest"]), best: clampPercent(v["best"]) };
+      quizScores[level as QuizLevel] = {
+        latest: clampPercent(v["latest"]),
+        best: clampPercent(v["best"]),
+      };
     }
   }
   return {
     version: VERSION,
     completedLessons,
-    quizAttempts: typeof r.quizAttempts === "number" && Number.isFinite(r.quizAttempts) && r.quizAttempts >= 0 ? Math.floor(r.quizAttempts) : 0,
+    quizAttempts:
+      typeof r.quizAttempts === "number" && Number.isFinite(r.quizAttempts) && r.quizAttempts >= 0
+        ? Math.floor(r.quizAttempts)
+        : 0,
     quizScores,
-    achievements: Array.isArray(r.achievements) ? [...new Set(r.achievements.filter((a): a is string => typeof a === "string" && KNOWN_ACHIEVEMENTS.has(a)))] : [],
+    achievements: Array.isArray(r.achievements)
+      ? [
+          ...new Set(
+            r.achievements.filter(
+              (a): a is string => typeof a === "string" && KNOWN_ACHIEVEMENTS.has(a),
+            ),
+          ),
+        ]
+      : [],
     updatedAt: typeof r.updatedAt === "string" ? r.updatedAt : "",
   };
 }
@@ -77,23 +117,37 @@ export function normalizeProgress(raw: unknown): StoredProgress {
 /** Pure: mark one lesson complete. Unknown or duplicate slugs leave state unchanged. */
 export function applyLessonCompletion(state: StoredProgress, slug: string): StoredProgress {
   if (!KNOWN_LESSONS.has(slug) || state.completedLessons.includes(slug)) return state;
-  const next: StoredProgress = { ...state, completedLessons: [...state.completedLessons, slug], updatedAt: new Date().toISOString() };
+  const next: StoredProgress = {
+    ...state,
+    completedLessons: [...state.completedLessons, slug],
+    updatedAt: new Date().toISOString(),
+  };
   return { ...next, achievements: computeAchievements(next) };
 }
 
 /** Pure: fold one finished quiz round into the state and return newly unlocked achievements. */
-export function applyQuizResult(state: StoredProgress, level: QuizLevel, correct: number, total: number): { state: StoredProgress; newlyUnlocked: string[] } {
+export function applyQuizResult(
+  state: StoredProgress,
+  level: QuizLevel,
+  correct: number,
+  total: number,
+): { state: StoredProgress; newlyUnlocked: string[] } {
   const percent = total > 0 ? Math.min(100, Math.max(0, Math.round((correct / total) * 100))) : 0;
   const prev = state.quizScores[level];
   const next: StoredProgress = {
     ...state,
     quizAttempts: state.quizAttempts + 1,
-    quizScores: { ...state.quizScores, [level]: { latest: percent, best: Math.max(percent, prev?.best ?? 0) } },
+    quizScores: {
+      ...state.quizScores,
+      [level]: { latest: percent, best: Math.max(percent, prev?.best ?? 0) },
+    },
     updatedAt: new Date().toISOString(),
   };
   const before = new Set(next.achievements);
   const withAchievements = { ...next, achievements: computeAchievements(next) };
-  const newlyUnlocked = withAchievements.achievements.filter((a) => !before.has(a) && !state.achievements.includes(a));
+  const newlyUnlocked = withAchievements.achievements.filter(
+    (a) => !before.has(a) && !state.achievements.includes(a),
+  );
   return { state: withAchievements, newlyUnlocked };
 }
 
@@ -102,7 +156,8 @@ export function computeAchievements(state: StoredProgress): string[] {
   const done = new Set(state.completedLessons);
   const earned: string[] = [];
   if (state.quizAttempts >= 1) earned.push("first-quiz");
-  const moduleComplete = (id: number) => MODULES.find((m) => m.id === id)?.lessons.every((l) => done.has(l.slug)) ?? false;
+  const moduleComplete = (id: number) =>
+    MODULES.find((m) => m.id === id)?.lessons.every((l) => done.has(l.slug)) ?? false;
   if (moduleComplete(1)) earned.push("market-basics");
   if (moduleComplete(3)) earned.push("fundamental-analyst");
   if (moduleComplete(4)) earned.push("risk-awareness");
@@ -115,7 +170,8 @@ export function computeAchievements(state: StoredProgress): string[] {
 /** Pure: headline numbers for the Learning Centre dashboard. */
 export function deriveStats(state: StoredProgress): LearningStats {
   const completed = state.completedLessons.length;
-  const recommendedSlug = ALL_LESSONS.find((l) => !state.completedLessons.includes(l.slug))?.slug ?? null;
+  const recommendedSlug =
+    ALL_LESSONS.find((l) => !state.completedLessons.includes(l.slug))?.slug ?? null;
   return {
     completed,
     total: TOTAL_LESSONS,
@@ -196,7 +252,15 @@ export function achievementTitle(id: string): string {
 }
 
 /** Hook: consistent learning progress across all pages, SSR-safe. */
-export function useLearningProgress(): { progress: StoredProgress; stats: LearningStats; unlocked: string[] } {
-  const progress = useSyncExternalStore(subscribeLearnProgress, getLearnProgressSnapshot, getServerLearnProgressSnapshot);
+export function useLearningProgress(): {
+  progress: StoredProgress;
+  stats: LearningStats;
+  unlocked: string[];
+} {
+  const progress = useSyncExternalStore(
+    subscribeLearnProgress,
+    getLearnProgressSnapshot,
+    getServerLearnProgressSnapshot,
+  );
   return { progress, stats: deriveStats(progress), unlocked: progress.achievements };
 }

@@ -5,7 +5,14 @@ import { MODULE_4 } from "./module-4";
 import { MODULE_5 } from "./module-5";
 import type { Lesson, LearningModule } from "./types";
 
-export type { Difficulty, FactRow, Lesson, LessonSection, LearningModule, QuizLevel } from "./types";
+export type {
+  Difficulty,
+  FactRow,
+  Lesson,
+  LessonSection,
+  LearningModule,
+  QuizLevel,
+} from "./types";
 
 export const MODULES: LearningModule[] = [MODULE_1, MODULE_2, MODULE_3, MODULE_4, MODULE_5];
 

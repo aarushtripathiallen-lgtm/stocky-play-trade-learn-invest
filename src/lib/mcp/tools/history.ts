@@ -14,7 +14,14 @@ export default defineTool({
   handler: async ({ symbol, timeframe }) => {
     const h = await fetchHistory(symbol.toUpperCase(), timeframe).catch(() => null);
     if (!h || !h.points.length) throw new ToolError(`No history found for ${symbol}.`);
-    const points = h.points.slice(-h.keep).map((p) => ({ time: new Date(p.t * 1000).toISOString(), close: p.close }));
-    return { content: [{ type: "text", text: JSON.stringify({ name: h.name, currency: h.currency, points }) }], structuredContent: { name: h.name, currency: h.currency, points } };
+    const points = h.points
+      .slice(-h.keep)
+      .map((p) => ({ time: new Date(p.t * 1000).toISOString(), close: p.close }));
+    return {
+      content: [
+        { type: "text", text: JSON.stringify({ name: h.name, currency: h.currency, points }) },
+      ],
+      structuredContent: { name: h.name, currency: h.currency, points },
+    };
   },
 });

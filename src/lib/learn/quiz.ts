@@ -108,7 +108,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "inv-1",
     level: "investor",
     topic: "Candlesticks",
-    question: "After a two-week decline, a candle appears with a small body near the top and a long lower wick. What does this shape suggest?",
+    question:
+      "After a two-week decline, a candle appears with a small body near the top and a long lower wick. What does this shape suggest?",
     options: [
       "Sellers dominated from open to close",
       "Price fell during the session but buyers pushed it back up by the close",
@@ -123,7 +124,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "inv-2",
     level: "investor",
     topic: "Volume",
-    question: "A stock keeps making new highs, but its trading volume steadily declines. What is the most reasonable reading?",
+    question:
+      "A stock keeps making new highs, but its trading volume steadily declines. What is the most reasonable reading?",
     options: [
       "The rally is getting stronger and safer",
       "The move has shrinking participation, so the trend deserves caution",
@@ -138,7 +140,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "inv-3",
     level: "investor",
     topic: "P/E ratio",
-    question: "A stock trades at a P/E of 40 while its sector average is 15. What is the most sensible interpretation?",
+    question:
+      "A stock trades at a P/E of 40 while its sector average is 15. What is the most sensible interpretation?",
     options: [
       "It is definitely a cheap stock because high P/E means high quality",
       "The market expects much higher growth — compare its history and peers before judging it expensive",
@@ -153,7 +156,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "inv-4",
     level: "investor",
     topic: "EPS calculation",
-    question: "A company reports net profit of ₹200 crore and has 100 crore shares outstanding. What is its EPS?",
+    question:
+      "A company reports net profit of ₹200 crore and has 100 crore shares outstanding. What is its EPS?",
     options: ["₹20", "₹2", "₹0.50", "₹200"],
     correctIndex: 1,
     explanation:
@@ -163,7 +167,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "inv-5",
     level: "investor",
     topic: "Market capitalization",
-    question: "A company has 10 crore shares outstanding, each trading at ₹500. What is its market capitalisation?",
+    question:
+      "A company has 10 crore shares outstanding, each trading at ₹500. What is its market capitalisation?",
     options: ["₹500 crore", "₹5,000 crore", "₹50,000 crore", "₹50 crore"],
     correctIndex: 1,
     explanation:
@@ -173,7 +178,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "inv-6",
     level: "investor",
     topic: "RSI",
-    question: "A stock's 14-period RSI reads 78. What does this conventionally indicate, and what is the catch?",
+    question:
+      "A stock's 14-period RSI reads 78. What does this conventionally indicate, and what is the catch?",
     options: [
       "It is oversold and must bounce immediately",
       "It is overbought — stretched momentum — but it can stay overbought for weeks in a strong uptrend",
@@ -189,7 +195,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "pro-1",
     level: "pro",
     topic: "RSI divergence",
-    question: "Price makes a new low, but RSI makes a higher low than on the previous decline. What is this divergence usually read as?",
+    question:
+      "Price makes a new low, but RSI makes a higher low than on the previous decline. What is this divergence usually read as?",
     options: [
       "Downward momentum is weakening — a possible reversal is building",
       "The downtrend is accelerating",
@@ -204,7 +211,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "pro-2",
     level: "pro",
     topic: "Debt ratios",
-    question: "A manufacturer has debt-to-equity of 2.5 while its sector peers average 0.8. What is the most reasonable conclusion?",
+    question:
+      "A manufacturer has debt-to-equity of 2.5 while its sector peers average 0.8. What is the most reasonable conclusion?",
     options: [
       "It is safer than peers because more debt always means more assets",
       "It carries materially more leverage than peers, so earnings and solvency are more sensitive to downturns",
@@ -219,7 +227,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "pro-3",
     level: "pro",
     topic: "Diversification",
-    question: "The diversification benefit of adding a new holding to a portfolio is greatest when the new asset's returns are:",
+    question:
+      "The diversification benefit of adding a new holding to a portfolio is greatest when the new asset's returns are:",
     options: [
       "Perfectly correlated with the existing portfolio",
       "Highly correlated, but from a different country",
@@ -249,7 +258,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "pro-5",
     level: "pro",
     topic: "MACD",
-    question: "The MACD line crosses below its 9-period EMA signal line. What does this crossover conventionally suggest?",
+    question:
+      "The MACD line crosses below its 9-period EMA signal line. What does this crossover conventionally suggest?",
     options: [
       "Bullish momentum is building",
       "Bearish momentum may be building — a potential sell-side hint",
@@ -264,7 +274,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "pro-6",
     level: "pro",
     topic: "SIP and compounding",
-    question: "A ₹10,000 monthly SIP earns an assumed 12% annualised return. Roughly what is its value after 10 years?",
+    question:
+      "A ₹10,000 monthly SIP earns an assumed 12% annualised return. Roughly what is its value after 10 years?",
     options: [
       "About ₹12 lakh — the invested amount",
       "About ₹23 lakh",
@@ -278,9 +289,24 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
 ];
 
 export const QUIZ_LEVELS: { level: QuizLevel; label: string; blurb: string; count: number }[] = [
-  { level: "novice", label: "Novice", blurb: "Basic stock market concepts: ownership, indices, accounts and markets.", count: 6 },
-  { level: "investor", label: "Investor", blurb: "Candlesticks, volume, P/E, EPS, market cap and RSI.", count: 6 },
-  { level: "pro", label: "Pro", blurb: "Divergences, leverage, diversification, concentration, MACD and SIP math.", count: 6 },
+  {
+    level: "novice",
+    label: "Novice",
+    blurb: "Basic stock market concepts: ownership, indices, accounts and markets.",
+    count: 6,
+  },
+  {
+    level: "investor",
+    label: "Investor",
+    blurb: "Candlesticks, volume, P/E, EPS, market cap and RSI.",
+    count: 6,
+  },
+  {
+    level: "pro",
+    label: "Pro",
+    blurb: "Divergences, leverage, diversification, concentration, MACD and SIP math.",
+    count: 6,
+  },
 ];
 
 export function questionsForLevel(level: QuizLevel): QuizQuestion[] {
@@ -292,7 +318,9 @@ export function shuffleQuestions<T>(items: T[]): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    const t = out[i]!; out[i] = out[j]!; out[j] = t;
+    const t = out[i]!;
+    out[i] = out[j]!;
+    out[j] = t;
   }
   return out;
 }
@@ -306,15 +334,18 @@ export function performanceFeedback(percent: number): { headline: string; detail
   if (percent >= 80)
     return {
       headline: "Strong result",
-      detail: "You have a firm grip on these concepts. Keep revising the few you missed — understanding, not scores, is what compounds.",
+      detail:
+        "You have a firm grip on these concepts. Keep revising the few you missed — understanding, not scores, is what compounds.",
     };
   if (percent >= 50)
     return {
       headline: "Solid progress",
-      detail: "A good foundation with some gaps. Revisit the suggested lessons and try again — repetition is how financial concepts stick.",
+      detail:
+        "A good foundation with some gaps. Revisit the suggested lessons and try again — repetition is how financial concepts stick.",
     };
   return {
     headline: "Keep learning",
-    detail: "This round exposed useful gaps. Work through the suggested lessons below, then retake the quiz. Every analyst started exactly here.",
+    detail:
+      "This round exposed useful gaps. Work through the suggested lessons below, then retake the quiz. Every analyst started exactly here.",
   };
 }

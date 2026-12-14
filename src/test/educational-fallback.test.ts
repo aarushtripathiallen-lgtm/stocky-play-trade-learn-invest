@@ -3,7 +3,20 @@ import { educationalFallback, isFallbackFailure, LESSONS } from "@/lib/ai/educat
 import { FINANCE_ONLY_REFUSAL } from "@/lib/finance-guardrails";
 
 describe("educational fallback safety", () => {
-  for (const title of ["P/E Ratio", "EPS", "Market Capitalization", "RSI", "MACD", "Moving Averages", "CAGR", "SIP", "Bull Markets", "Bear Markets", "Diversification", "Risk Management"]) {
+  for (const title of [
+    "P/E Ratio",
+    "EPS",
+    "Market Capitalization",
+    "RSI",
+    "MACD",
+    "Moving Averages",
+    "CAGR",
+    "SIP",
+    "Bull Markets",
+    "Bear Markets",
+    "Diversification",
+    "Risk Management",
+  ]) {
     it(`supports ${title} with a complete structured lesson`, () => {
       const lesson = LESSONS.find((entry) => entry.match.test(`Explain ${title}`));
       expect(lesson?.title).toBe(title);
@@ -19,7 +32,9 @@ describe("educational fallback safety", () => {
   it("does not infer unsupported financial news or current prices", () => {
     const answer = educationalFallback("What is NVDA's current price?");
     expect(answer).not.toContain("[🟢 LIVE:");
-    expect(LESSONS.filter((lesson) => lesson.match.test("What is NVDA's current price?"))).toHaveLength(0);
+    expect(
+      LESSONS.filter((lesson) => lesson.match.test("What is NVDA's current price?")),
+    ).toHaveLength(0);
   });
   it.each([402, 408, 429, 500, 503])("recovers upstream HTTP %s", (statusCode) => {
     expect(isFallbackFailure({ statusCode })).toBe(true);

@@ -3,7 +3,8 @@ import type { LearningModule } from "./types";
 export const MODULE_5: LearningModule = {
   id: 5,
   title: "Portfolio Management and Investment Concepts",
-  blurb: "Build, measure and maintain a portfolio: allocation, horizons, SIPs, compounding, performance and rebalancing.",
+  blurb:
+    "Build, measure and maintain a portfolio: allocation, horizons, SIPs, compounding, performance and rebalancing.",
   difficulty: "Advanced",
   quizLevel: "pro",
   lessons: [
@@ -12,7 +13,8 @@ export const MODULE_5: LearningModule = {
       title: "What Is a Portfolio?",
       difficulty: "Advanced",
       minutes: 5,
-      intro: "A portfolio is more than a list of holdings — it is a single system whose behaviour differs from any part of it. This lesson establishes the portfolio-level view that the rest of this module builds on.",
+      intro:
+        "A portfolio is more than a list of holdings — it is a single system whose behaviour differs from any part of it. This lesson establishes the portfolio-level view that the rest of this module builds on.",
       sections: [
         {
           heading: "One system, many parts",
@@ -30,7 +32,10 @@ export const MODULE_5: LearningModule = {
       facts: [
         { label: "Portfolio", value: "All holdings plus their weights, judged as one system" },
         { label: "Weight", value: "Position value ÷ total portfolio value" },
-        { label: "Key insight", value: "Interactions between holdings matter more than any single pick" },
+        {
+          label: "Key insight",
+          value: "Interactions between holdings matter more than any single pick",
+        },
         { label: "Purpose", value: "Fund real goals at acceptable risk" },
       ],
       example: {
@@ -49,7 +54,8 @@ export const MODULE_5: LearningModule = {
       title: "Asset Allocation",
       difficulty: "Advanced",
       minutes: 6,
-      intro: "Ask seasoned professionals what drives long-run portfolio results and one answer dominates: how you split money across asset classes. This lesson explains allocation and gives workable starting patterns.",
+      intro:
+        "Ask seasoned professionals what drives long-run portfolio results and one answer dominates: how you split money across asset classes. This lesson explains allocation and gives workable starting patterns.",
       sections: [
         {
           heading: "The split that matters most",
@@ -65,7 +71,10 @@ export const MODULE_5: LearningModule = {
         },
       ],
       facts: [
-        { label: "Allocation effect", value: "Explains most long-run variation in returns and volatility" },
+        {
+          label: "Allocation effect",
+          value: "Explains most long-run variation in returns and volatility",
+        },
         { label: "Equities", value: "Growth engine; deep drawdowns" },
         { label: "Fixed income", value: "Stability and income" },
         { label: "Gold", value: "Crisis and currency hedge" },
@@ -87,7 +96,8 @@ export const MODULE_5: LearningModule = {
       title: "Investment Horizon",
       difficulty: "Advanced",
       minutes: 5,
-      intro: "Time changes the meaning of every other investment variable. This lesson shows how horizon should dictate asset choice — and what happens when the two are mismatched.",
+      intro:
+        "Time changes the meaning of every other investment variable. This lesson shows how horizon should dictate asset choice — and what happens when the two are mismatched.",
       sections: [
         {
           heading: "Horizon transforms risk",
@@ -124,7 +134,8 @@ export const MODULE_5: LearningModule = {
       title: "SIP and Compounding",
       difficulty: "Advanced",
       minutes: 6,
-      intro: "Two quiet superpowers belong to ordinary investors: disciplined regular investing and compound growth. This lesson shows how SIPs harness both — with honest numbers.",
+      intro:
+        "Two quiet superpowers belong to ordinary investors: disciplined regular investing and compound growth. This lesson shows how SIPs harness both — with honest numbers.",
       sections: [
         {
           heading: "What a SIP actually does",
@@ -161,7 +172,8 @@ export const MODULE_5: LearningModule = {
       title: "Understanding Portfolio Performance",
       difficulty: "Advanced",
       minutes: 6,
-      intro: "Most investors misjudge their own performance because they use the wrong yardstick. This lesson covers the measures that matter — and the benchmark habit that keeps you honest.",
+      intro:
+        "Most investors misjudge their own performance because they use the wrong yardstick. This lesson covers the measures that matter — and the benchmark habit that keeps you honest.",
       sections: [
         {
           heading: "Absolute, annualised, and money-weighted",
@@ -198,7 +210,8 @@ export const MODULE_5: LearningModule = {
       title: "Rebalancing Concepts",
       difficulty: "Advanced",
       minutes: 5,
-      intro: "Portfolios drift. Rebalancing is the maintenance that pulls them back to the risk you chose — and it imposes a valuable discipline almost as a side effect.",
+      intro:
+        "Portfolios drift. Rebalancing is the maintenance that pulls them back to the risk you chose — and it imposes a valuable discipline almost as a side effect.",
       sections: [
         {
           heading: "Why portfolios drift",
@@ -236,7 +249,8 @@ export const MODULE_5: LearningModule = {
       title: "Learning from Virtual Trading",
       difficulty: "Advanced",
       minutes: 5,
-      intro: "A paper-trading sandbox is the safest classroom in finance — if you treat it as a lab, not a casino. This lesson shows how to extract real skill from virtual trades.",
+      intro:
+        "A paper-trading sandbox is the safest classroom in finance — if you treat it as a lab, not a casino. This lesson shows how to extract real skill from virtual trades.",
       sections: [
         {
           heading: "Why paper trading works",

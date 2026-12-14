@@ -1,7 +1,22 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ALL_LESSONS, MODULES, TOTAL_LESSONS, lessonNeighbours, lessonWordCount } from "@/lib/learn/curriculum";
+import {
+  ALL_LESSONS,
+  MODULES,
+  TOTAL_LESSONS,
+  lessonNeighbours,
+  lessonWordCount,
+} from "@/lib/learn/curriculum";
 import { QUIZ_QUESTIONS, percentScore, questionsForLevel } from "@/lib/learn/quiz";
-import { EMPTY_PROGRESS, applyLessonCompletion, applyQuizResult, completeLesson, deriveStats, getLearnProgressSnapshot, normalizeProgress, reloadLearnProgress } from "@/lib/learn/progress";
+import {
+  EMPTY_PROGRESS,
+  applyLessonCompletion,
+  applyQuizResult,
+  completeLesson,
+  deriveStats,
+  getLearnProgressSnapshot,
+  normalizeProgress,
+  reloadLearnProgress,
+} from "@/lib/learn/progress";
 
 describe("curriculum", () => {
   it("has five modules and 35 unique lessons", () => {
@@ -22,7 +37,8 @@ describe("curriculum", () => {
 describe("quiz bank", () => {
   it("has at least 5 questions per level and 15 total", () => {
     expect(QUIZ_QUESTIONS.length).toBeGreaterThanOrEqual(15);
-    for (const lvl of ["novice", "investor", "pro"] as const) expect(questionsForLevel(lvl).length).toBeGreaterThanOrEqual(5);
+    for (const lvl of ["novice", "investor", "pro"] as const)
+      expect(questionsForLevel(lvl).length).toBeGreaterThanOrEqual(5);
   });
   it("every question has four distinct options and a valid answer", () => {
     for (const q of QUIZ_QUESTIONS) {
@@ -35,7 +51,8 @@ describe("quiz bank", () => {
     expect(QUIZ_QUESTIONS.find((q) => q.id === "inv-4")!.options[1]).toBe("₹2");
     expect(QUIZ_QUESTIONS.find((q) => q.id === "inv-5")!.options[1]).toBe("₹5,000 crore");
     // ₹10k monthly SIP at 12% for 10 yrs ≈ ₹23L
-    const r = 0.01; const fv = 10000 * ((Math.pow(1 + r, 120) - 1) / r) * (1 + r);
+    const r = 0.01;
+    const fv = 10000 * ((Math.pow(1 + r, 120) - 1) / r) * (1 + r);
     expect(Math.round(fv / 1e5)).toBe(23);
   });
   it("percent score rounds correctly", () => {
@@ -45,7 +62,10 @@ describe("quiz bank", () => {
 });
 
 describe("progress tracking", () => {
-  beforeEach(() => { localStorage.clear(); reloadLearnProgress(); });
+  beforeEach(() => {
+    window.localStorage.clear();
+    reloadLearnProgress();
+  });
 
   it("duplicate completions do not increase the count", () => {
     const s1 = applyLessonCompletion(EMPTY_PROGRESS, ALL_LESSONS[0]!.slug);
@@ -74,15 +94,26 @@ describe("progress tracking", () => {
     let s = EMPTY_PROGRESS;
     for (const l of ALL_LESSONS) s = applyLessonCompletion(s, l.slug);
     expect(s.achievements).not.toContain("learning-champion");
-    expect(applyQuizResult(s, "novice", 4, 6).state.achievements).not.toContain("learning-champion");
+    expect(applyQuizResult(s, "novice", 4, 6).state.achievements).not.toContain(
+      "learning-champion",
+    );
     expect(applyQuizResult(s, "novice", 5, 6).state.achievements).toContain("learning-champion");
   });
   it("corrupted storage falls back to empty progress", () => {
     localStorage.setItem("stocky-learn-progress", "{not json");
     reloadLearnProgress();
     expect(getLearnProgressSnapshot().completedLessons).toEqual([]);
-    expect(normalizeProgress({ completedLessons: ["fake", 3], quizAttempts: -2, quizScores: { novice: { latest: 400 } } }))
-      .toMatchObject({ completedLessons: [], quizAttempts: 0, quizScores: { novice: { latest: 100, best: 0 } } });
+    expect(
+      normalizeProgress({
+        completedLessons: ["fake", 3],
+        quizAttempts: -2,
+        quizScores: { novice: { latest: 400 } },
+      }),
+    ).toMatchObject({
+      completedLessons: [],
+      quizAttempts: 0,
+      quizScores: { novice: { latest: 100, best: 0 } },
+    });
   });
   it("progress persists across a reload", () => {
     completeLesson(ALL_LESSONS[2]!.slug);

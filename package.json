@@ -17,9 +17,10 @@
     "rolldown": "1.2.1"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.139",
     "@ai-sdk/openai": "^4.0.83",
     "@ai-sdk/react": "^4.0.130",
-    "@google/genai": "^2.28.0",
+    "@google/genai": "^3.9.0",
     "@hookform/resolvers": "^5.2.2",
     "@lovable.dev/mcp-js": "^3.0.5",
     "@radix-ui/react-accordion": "^1.2.12",

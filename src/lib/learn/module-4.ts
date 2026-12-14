@@ -3,7 +3,8 @@ import type { LearningModule } from "./types";
 export const MODULE_4: LearningModule = {
   id: 4,
   title: "Risk Management and Diversification",
-  blurb: "Understand risk, volatility, diversification, liquidity — and why 'guaranteed returns' deserve suspicion.",
+  blurb:
+    "Understand risk, volatility, diversification, liquidity — and why 'guaranteed returns' deserve suspicion.",
   difficulty: "Intermediate",
   quizLevel: "pro",
   lessons: [
@@ -12,7 +13,8 @@ export const MODULE_4: LearningModule = {
       title: "Understanding Investment Risk",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "Risk is not a feeling — it is a set of specific ways you can lose money. This lesson names the major types of risk so you can see exactly what you are accepting when you invest.",
+      intro:
+        "Risk is not a feeling — it is a set of specific ways you can lose money. This lesson names the major types of risk so you can see exactly what you are accepting when you invest.",
       sections: [
         {
           heading: "Risk means the possibility of loss",
@@ -50,7 +52,8 @@ export const MODULE_4: LearningModule = {
       title: "Risk versus Return",
       difficulty: "Intermediate",
       minutes: 5,
-      intro: "The most important trade-off in finance fits on one line: to seek higher returns, you must accept wider ranges of outcomes. This lesson makes that trade-off concrete with numbers.",
+      intro:
+        "The most important trade-off in finance fits on one line: to seek higher returns, you must accept wider ranges of outcomes. This lesson makes that trade-off concrete with numbers.",
       sections: [
         {
           heading: "No return without accepted risk",
@@ -66,7 +69,10 @@ export const MODULE_4: LearningModule = {
         },
       ],
       facts: [
-        { label: "Core trade-off", value: "Higher expected return requires accepting wider outcome ranges" },
+        {
+          label: "Core trade-off",
+          value: "Higher expected return requires accepting wider outcome ranges",
+        },
         { label: "Cash", value: "Low return, low volatility, inflation erosion" },
         { label: "Large-cap equity", value: "Historically ~10–12%/yr in India with deep swings" },
         { label: "Red flag", value: "High returns claimed with no risk" },
@@ -87,7 +93,8 @@ export const MODULE_4: LearningModule = {
       title: "Market Volatility",
       difficulty: "Intermediate",
       minutes: 5,
-      intro: "Volatility is the everyday weather of markets. This lesson explains how it is measured, why it spikes in fear, and how your time horizon changes its meaning completely.",
+      intro:
+        "Volatility is the everyday weather of markets. This lesson explains how it is measured, why it spikes in fear, and how your time horizon changes its meaning completely.",
       sections: [
         {
           heading: "Measuring the swings",
@@ -124,7 +131,8 @@ export const MODULE_4: LearningModule = {
       title: "Portfolio Diversification",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "Diversification is the closest thing investing has to a free lunch — used properly. This lesson explains what it does, what it cannot do, and how correlation decides everything.",
+      intro:
+        "Diversification is the closest thing investing has to a free lunch — used properly. This lesson explains what it does, what it cannot do, and how correlation decides everything.",
       sections: [
         {
           heading: "Not all eggs, one basket",
@@ -161,7 +169,8 @@ export const MODULE_4: LearningModule = {
       title: "Concentration Risk",
       difficulty: "Advanced",
       minutes: 5,
-      intro: "The opposite side of diversification deserves its own lesson: what happens when one position, one sector or one idea dominates a portfolio — and how much concentration is defensible.",
+      intro:
+        "The opposite side of diversification deserves its own lesson: what happens when one position, one sector or one idea dominates a portfolio — and how much concentration is defensible.",
       sections: [
         {
           heading: "When one position can hurt you",
@@ -177,9 +186,15 @@ export const MODULE_4: LearningModule = {
         },
       ],
       facts: [
-        { label: "Concentration risk", value: "One holding large enough that its failure is unaffordable" },
+        {
+          label: "Concentration risk",
+          value: "One holding large enough that its failure is unaffordable",
+        },
         { label: "Creep sources", value: "Winners compounding, employer stock, inheritance" },
-        { label: "Common cap guideline", value: "Single stock ≈ 5–10% of portfolio (varies by investor)" },
+        {
+          label: "Common cap guideline",
+          value: "Single stock ≈ 5–10% of portfolio (varies by investor)",
+        },
         { label: "Defence", value: "Monitor weights and rebalance deliberately" },
       ],
       example: {
@@ -198,7 +213,8 @@ export const MODULE_4: LearningModule = {
       title: "Liquidity",
       difficulty: "Intermediate",
       minutes: 5,
-      intro: "Liquidity decides whether your investment is an asset or a trap when you need out. This lesson explains what makes an asset liquid and why thin markets demand extra caution.",
+      intro:
+        "Liquidity decides whether your investment is an asset or a trap when you need out. This lesson explains what makes an asset liquid and why thin markets demand extra caution.",
       sections: [
         {
           heading: "What liquidity means",
@@ -235,7 +251,8 @@ export const MODULE_4: LearningModule = {
       title: "Why 'Guaranteed' Returns Deserve Suspicion",
       difficulty: "Advanced",
       minutes: 6,
-      intro: "One sentence can protect more of your money than any indicator: returns above the risk-free rate cannot be guaranteed. This lesson explains why that claim is mathematically suspect and how fraud exploits it.",
+      intro:
+        "One sentence can protect more of your money than any indicator: returns above the risk-free rate cannot be guaranteed. This lesson explains why that claim is mathematically suspect and how fraud exploits it.",
       sections: [
         {
           heading: "The risk-free benchmark",
@@ -251,7 +268,10 @@ export const MODULE_4: LearningModule = {
         },
       ],
       facts: [
-        { label: "Risk-free rate", value: "Paid by government-backed instruments — modest by design" },
+        {
+          label: "Risk-free rate",
+          value: "Paid by government-backed instruments — modest by design",
+        },
         { label: "Any higher promise", value: "Must carry risk somewhere, or be false" },
         { label: "Ponzi signature", value: "Smooth high 'returns' irrespective of markets" },
         { label: "First check", value: "SEBI registration of entity and product" },

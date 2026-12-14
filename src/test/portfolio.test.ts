@@ -34,15 +34,26 @@ describe("genuine paper portfolio history", () => {
   });
   it("rejects insufficient cash and shares without modifying history", () => {
     const state = freshPortfolio();
-    expect(() => executeTrade(state, "BUY", "AAPL", 1001, () => 100, 1)).toThrow("Insufficient virtual cash.");
-    expect(() => executeTrade(state, "SELL", "AAPL", 1, () => 100, 1)).toThrow("You don't hold enough shares.");
+    expect(() => executeTrade(state, "BUY", "AAPL", 1001, () => 100, 1)).toThrow(
+      "Insufficient virtual cash.",
+    );
+    expect(() => executeTrade(state, "SELL", "AAPL", 1, () => 100, 1)).toThrow(
+      "You don't hold enough shares.",
+    );
     expect(state.history).toHaveLength(1);
   });
   it("pads a flat $100,000 curve by $500 instead of microscopic ticks", () => {
-    expect(equityDomain([{ t: 1, v: 100_000 }, { t: 2, v: 100_000 }])).toEqual([99_500, 100_500]);
+    expect(
+      equityDomain([
+        { t: 1, v: 100_000 },
+        { t: 2, v: 100_000 },
+      ]),
+    ).toEqual([99_500, 100_500]);
   });
   it("preserves compatibility with the persisted portfolio shape", () => {
     const state = executeTrade(freshPortfolio(), "BUY", "AAPL", 10, () => 200, 100);
-    expect(executeTrade(JSON.parse(JSON.stringify(state)), "SELL", "AAPL", 10, () => 200, 200).cash).toBe(100_000);
+    expect(
+      executeTrade(JSON.parse(JSON.stringify(state)), "SELL", "AAPL", 10, () => 200, 200).cash,
+    ).toBe(100_000);
   });
 });

@@ -12,7 +12,8 @@ export const MODULE_2: LearningModule = {
       title: "Understanding Stock Prices",
       difficulty: "Beginner",
       minutes: 5,
-      intro: "The price you see on a screen is a snapshot of constant negotiation. This lesson explains the last traded price, the bid–ask spread, and why the price you receive can differ from the price you saw.",
+      intro:
+        "The price you see on a screen is a snapshot of constant negotiation. This lesson explains the last traded price, the bid–ask spread, and why the price you receive can differ from the price you saw.",
       sections: [
         {
           heading: "The last traded price and the order book",
@@ -50,7 +51,8 @@ export const MODULE_2: LearningModule = {
       title: "Open, High, Low and Close (OHLC)",
       difficulty: "Beginner",
       minutes: 5,
-      intro: "Every chart is built from four numbers per period: Open, High, Low and Close. This lesson shows what each represents and which one traders care about most.",
+      intro:
+        "Every chart is built from four numbers per period: Open, High, Low and Close. This lesson shows what each represents and which one traders care about most.",
       sections: [
         {
           heading: "The four numbers",
@@ -87,7 +89,8 @@ export const MODULE_2: LearningModule = {
       title: "Candlestick Charts",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "Candlesticks turn OHLC data into pictures of who won each session — buyers or sellers. This lesson teaches the anatomy of a candle and the meaning of widely cited single-candle patterns.",
+      intro:
+        "Candlesticks turn OHLC data into pictures of who won each session — buyers or sellers. This lesson teaches the anatomy of a candle and the meaning of widely cited single-candle patterns.",
       sections: [
         {
           heading: "Anatomy of a candle",
@@ -125,7 +128,8 @@ export const MODULE_2: LearningModule = {
       title: "Trading Volume",
       difficulty: "Intermediate",
       minutes: 5,
-      intro: "Price tells you what happened; volume tells you how much conviction stood behind it. This lesson shows how volume confirms or questions price movement.",
+      intro:
+        "Price tells you what happened; volume tells you how much conviction stood behind it. This lesson shows how volume confirms or questions price movement.",
       sections: [
         {
           heading: "What volume measures",
@@ -162,7 +166,8 @@ export const MODULE_2: LearningModule = {
       title: "Trends, Support and Resistance",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "Markets move in patterns of highs and lows. This lesson defines trends and explains the price levels where traders expect reactions — and why those expectations are tendencies, not laws.",
+      intro:
+        "Markets move in patterns of highs and lows. This lesson defines trends and explains the price levels where traders expect reactions — and why those expectations are tendencies, not laws.",
       sections: [
         {
           heading: "Defining a trend",
@@ -200,7 +205,8 @@ export const MODULE_2: LearningModule = {
       title: "Moving Averages",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "Moving averages smooth daily noise into a readable line. This lesson covers simple and exponential averages, the widely watched periods, and the honest limits of lagging tools.",
+      intro:
+        "Moving averages smooth daily noise into a readable line. This lesson covers simple and exponential averages, the widely watched periods, and the honest limits of lagging tools.",
       sections: [
         {
           heading: "What an average of prices reveals",
@@ -238,7 +244,8 @@ export const MODULE_2: LearningModule = {
       title: "RSI and MACD",
       difficulty: "Intermediate",
       minutes: 7,
-      intro: "RSI and MACD are the two most cited momentum indicators. This lesson explains what each computes, how practitioners read them, and where both reliably mislead.",
+      intro:
+        "RSI and MACD are the two most cited momentum indicators. This lesson explains what each computes, how practitioners read them, and where both reliably mislead.",
       sections: [
         {
           heading: "RSI: a speedometer of momentum",

@@ -3,7 +3,8 @@ import type { LearningModule } from "./types";
 export const MODULE_1: LearningModule = {
   id: 1,
   title: "Stock Market Fundamentals",
-  blurb: "What markets are, how shares work, where companies list and how trading actually happens.",
+  blurb:
+    "What markets are, how shares work, where companies list and how trading actually happens.",
   difficulty: "Beginner",
   quizLevel: "novice",
   lessons: [
@@ -12,7 +13,8 @@ export const MODULE_1: LearningModule = {
       title: "What Is the Stock Market?",
       difficulty: "Beginner",
       minutes: 5,
-      intro: "Before trading a single rupee, it helps to know what the stock market really is: a regulated marketplace where small pieces of companies change hands every day. This lesson builds that foundation.",
+      intro:
+        "Before trading a single rupee, it helps to know what the stock market really is: a regulated marketplace where small pieces of companies change hands every day. This lesson builds that foundation.",
       sections: [
         {
           heading: "A marketplace of ownership",
@@ -49,7 +51,8 @@ export const MODULE_1: LearningModule = {
       title: "How Stocks and Shares Work",
       difficulty: "Beginner",
       minutes: 5,
-      intro: "You will learn what you actually hold when you own a share, the two ways owners can benefit, and how a company's total value — its market capitalisation — is calculated.",
+      intro:
+        "You will learn what you actually hold when you own a share, the two ways owners can benefit, and how a company's total value — its market capitalisation — is calculated.",
       sections: [
         {
           heading: "Ownership, split into units",
@@ -66,7 +69,10 @@ export const MODULE_1: LearningModule = {
       ],
       facts: [
         { label: "Market capitalisation", value: "Share price × total outstanding shares" },
-        { label: "Dividend", value: "A share of profit distributed to owners — optional and not guaranteed" },
+        {
+          label: "Dividend",
+          value: "A share of profit distributed to owners — optional and not guaranteed",
+        },
         { label: "Shareholder rights", value: "Claim on profits and assets; voting rights" },
       ],
       example: {
@@ -85,7 +91,8 @@ export const MODULE_1: LearningModule = {
       title: "Primary and Secondary Markets",
       difficulty: "Beginner",
       minutes: 5,
-      intro: "Every trade you place happens in one of two distinct markets. This lesson separates them clearly, because who receives the money is completely different in each.",
+      intro:
+        "Every trade you place happens in one of two distinct markets. This lesson separates them clearly, because who receives the money is completely different in each.",
       sections: [
         {
           heading: "The primary market: money flows to the company",
@@ -101,9 +108,15 @@ export const MODULE_1: LearningModule = {
         },
       ],
       facts: [
-        { label: "Primary market", value: "Company issues new shares and receives the money (IPO, FPO, rights issue)" },
+        {
+          label: "Primary market",
+          value: "Company issues new shares and receives the money (IPO, FPO, rights issue)",
+        },
         { label: "Secondary market", value: "Investors trade existing shares among themselves" },
-        { label: "Who benefits in secondary trades", value: "The selling investor — not the company" },
+        {
+          label: "Who benefits in secondary trades",
+          value: "The selling investor — not the company",
+        },
       ],
       example: {
         title: "Two very different purchases",
@@ -121,7 +134,8 @@ export const MODULE_1: LearningModule = {
       title: "NSE, BSE, NIFTY 50 and SENSEX",
       difficulty: "Beginner",
       minutes: 6,
-      intro: "Indian market news revolves around four names: NSE, BSE, NIFTY 50 and SENSEX. This lesson explains what each one is and what it measures, so headlines finally read clearly.",
+      intro:
+        "Indian market news revolves around four names: NSE, BSE, NIFTY 50 and SENSEX. This lesson explains what each one is and what it measures, so headlines finally read clearly.",
       sections: [
         {
           heading: "Two exchanges, one ecosystem",
@@ -159,7 +173,8 @@ export const MODULE_1: LearningModule = {
       title: "How IPOs Work",
       difficulty: "Beginner",
       minutes: 6,
-      intro: "An IPO is a private company's first public share sale. You will learn how the offering is structured, who gets allocated shares, and what happens on listing day.",
+      intro:
+        "An IPO is a private company's first public share sale. You will learn how the offering is structured, who gets allocated shares, and what happens on listing day.",
       sections: [
         {
           heading: "From private to public",
@@ -175,10 +190,16 @@ export const MODULE_1: LearningModule = {
         },
       ],
       facts: [
-        { label: "Purpose of the prospectus", value: "Full disclosure: financials, risks, and use of funds" },
+        {
+          label: "Purpose of the prospectus",
+          value: "Full disclosure: financials, risks, and use of funds",
+        },
         { label: "Price discovery", value: "Book building within an announced price band" },
         { label: "Retail application", value: "In fixed lots; funds blocked, not debited upfront" },
-        { label: "Oversubscription", value: "Allotment may be proportionate or lottery-based, not first-come" },
+        {
+          label: "Oversubscription",
+          value: "Allotment may be proportionate or lottery-based, not first-come",
+        },
       ],
       example: {
         title: "Following one IPO",
@@ -196,7 +217,8 @@ export const MODULE_1: LearningModule = {
       title: "Trading and Demat Accounts",
       difficulty: "Beginner",
       minutes: 5,
-      intro: "To act on everything you learn, you need the right account structure. This lesson explains demat and trading accounts, how orders settle, and the basic order types.",
+      intro:
+        "To act on everything you learn, you need the right account structure. This lesson explains demat and trading accounts, how orders settle, and the basic order types.",
       sections: [
         {
           heading: "The two accounts, and the broker between them",

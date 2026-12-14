@@ -3,7 +3,8 @@ import type { LearningModule } from "./types";
 export const MODULE_3: LearningModule = {
   id: 3,
   title: "Fundamental Analysis and Valuation",
-  blurb: "Judge a business by its numbers: revenue, EPS, P/E, market cap, debt and peer comparison.",
+  blurb:
+    "Judge a business by its numbers: revenue, EPS, P/E, market cap, debt and peer comparison.",
   difficulty: "Intermediate",
   quizLevel: "investor",
   lessons: [
@@ -12,7 +13,8 @@ export const MODULE_3: LearningModule = {
       title: "What Is Fundamental Analysis?",
       difficulty: "Beginner",
       minutes: 5,
-      intro: "Fundamental analysis values a business by examining what it earns and owns, rather than how its chart looks. This lesson frames the approach you will use across this module.",
+      intro:
+        "Fundamental analysis values a business by examining what it earns and owns, rather than how its chart looks. This lesson frames the approach you will use across this module.",
       sections: [
         {
           heading: "Price versus value",
@@ -49,7 +51,8 @@ export const MODULE_3: LearningModule = {
       title: "Revenue and Profitability",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "Revenue shows the scale of a business; margins show how much of each rupee survives as profit. This lesson walks down the income statement and explains why both growth and quality matter.",
+      intro:
+        "Revenue shows the scale of a business; margins show how much of each rupee survives as profit. This lesson walks down the income statement and explains why both growth and quality matter.",
       sections: [
         {
           heading: "The top line and its growth",
@@ -87,7 +90,8 @@ export const MODULE_3: LearningModule = {
       title: "Earnings Per Share (EPS)",
       difficulty: "Intermediate",
       minutes: 5,
-      intro: "EPS converts a company's entire profit statement into one per-share number you can track year after year. This lesson defines it, distinguishes basic from diluted, and flags the ways it can mislead.",
+      intro:
+        "EPS converts a company's entire profit statement into one per-share number you can track year after year. This lesson defines it, distinguishes basic from diluted, and flags the ways it can mislead.",
       sections: [
         {
           heading: "Profit per ownership unit",
@@ -106,7 +110,10 @@ export const MODULE_3: LearningModule = {
         { label: "EPS formula", value: "Net profit ÷ outstanding shares" },
         { label: "Basic EPS", value: "Uses current share count" },
         { label: "Diluted EPS", value: "Assumes all convertible securities convert; more honest" },
-        { label: "Buyback effect", value: "Reduces share count, lifting EPS without profit growth" },
+        {
+          label: "Buyback effect",
+          value: "Reduces share count, lifting EPS without profit growth",
+        },
       ],
       example: {
         title: "Two routes to the same EPS",
@@ -124,7 +131,8 @@ export const MODULE_3: LearningModule = {
       title: "Price-to-Earnings (P/E) Ratio",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "P/E is the most quoted valuation ratio in markets. This lesson shows what it actually measures, why identical P/Es can mean opposite things, and the classic traps in reading it.",
+      intro:
+        "P/E is the most quoted valuation ratio in markets. This lesson shows what it actually measures, why identical P/Es can mean opposite things, and the classic traps in reading it.",
       sections: [
         {
           heading: "What you pay per rupee of earnings",
@@ -163,7 +171,8 @@ export const MODULE_3: LearningModule = {
       title: "Market Capitalization",
       difficulty: "Intermediate",
       minutes: 5,
-      intro: "Market capitalisation sizes companies, shapes indices and drives index funds' flows. This lesson defines it and explains how regulators classify large, mid and small caps.",
+      intro:
+        "Market capitalisation sizes companies, shapes indices and drives index funds' flows. This lesson defines it and explains how regulators classify large, mid and small caps.",
       sections: [
         {
           heading: "One multiplication, many uses",
@@ -201,7 +210,8 @@ export const MODULE_3: LearningModule = {
       title: "Debt and Financial Health",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "Debt can fuel growth or sink a sound business when conditions turn. This lesson gives you the core ratios for judging whether a company's borrowing is disciplined or dangerous.",
+      intro:
+        "Debt can fuel growth or sink a sound business when conditions turn. This lesson gives you the core ratios for judging whether a company's borrowing is disciplined or dangerous.",
       sections: [
         {
           heading: "Why debt cuts both ways",
@@ -218,7 +228,10 @@ export const MODULE_3: LearningModule = {
       ],
       facts: [
         { label: "Debt-to-equity", value: "Total debt ÷ shareholders' equity" },
-        { label: "Interest coverage", value: "Operating profit ÷ interest expense; higher is safer" },
+        {
+          label: "Interest coverage",
+          value: "Operating profit ÷ interest expense; higher is safer",
+        },
         { label: "Net debt", value: "Total debt minus cash and equivalents" },
         { label: "Sector rule", value: "Compare only against sector peers" },
       ],
@@ -238,7 +251,8 @@ export const MODULE_3: LearningModule = {
       title: "Reading Financial Statements",
       difficulty: "Intermediate",
       minutes: 7,
-      intro: "Every listed company publishes three statements. This lesson explains what each one answers and how they interlock into a single picture of financial reality.",
+      intro:
+        "Every listed company publishes three statements. This lesson explains what each one answers and how they interlock into a single picture of financial reality.",
       sections: [
         {
           heading: "The income statement: performance over time",
@@ -256,7 +270,10 @@ export const MODULE_3: LearningModule = {
       facts: [
         { label: "Income statement", value: "Revenue → profit for a period" },
         { label: "Balance sheet", value: "Assets, liabilities and equity at one date" },
-        { label: "Cash flow statement", value: "Actual cash across operating, investing, financing" },
+        {
+          label: "Cash flow statement",
+          value: "Actual cash across operating, investing, financing",
+        },
         { label: "Key check", value: "Operating cash flow should sustainably exceed net profit" },
       ],
       example: {
@@ -275,7 +292,8 @@ export const MODULE_3: LearningModule = {
       title: "Comparing Companies and Competitors",
       difficulty: "Intermediate",
       minutes: 6,
-      intro: "A company is only as good as its ranking among rivals. This lesson builds a simple, disciplined framework for peer comparison — and shows the traps that make comparisons misleading.",
+      intro:
+        "A company is only as good as its ranking among rivals. This lesson builds a simple, disciplined framework for peer comparison — and shows the traps that make comparisons misleading.",
       sections: [
         {
           heading: "Compare like with like",
@@ -294,7 +312,10 @@ export const MODULE_3: LearningModule = {
         { label: "ROE", value: "Net profit ÷ shareholders' equity" },
         { label: "ROCE", value: "Return on all capital employed, debt included" },
         { label: "Peer set", value: "3–5 genuinely comparable competitors" },
-        { label: "Moat", value: "Durable advantage protecting returns: brand, cost, network, switching costs" },
+        {
+          label: "Moat",
+          value: "Durable advantage protecting returns: brand, cost, network, switching costs",
+        },
       ],
       example: {
         title: "A three-way comparison",

@@ -1,18 +1,26 @@
 import type { UIMessageChunk } from "ai";
 
 /** Preserve all successful chunks; replace an upstream error with an explicitly labelled lesson. */
-export function recoverStream(source: ReadableStream<UIMessageChunk>, recovery: () => string | undefined): ReadableStream<UIMessageChunk> {
+export function recoverStream(
+  source: ReadableStream<UIMessageChunk>,
+  recovery: () => string | undefined,
+): ReadableStream<UIMessageChunk> {
   const reader = source.getReader();
-  const openText = new Set<string>(), openReasoning = new Set<string>();
+  const openText = new Set<string>(),
+    openReasoning = new Set<string>();
   let recovered = false;
   let started = false;
   return new ReadableStream<UIMessageChunk>({
     async pull(controller) {
       const emitRecovery = (text: string) => {
-        if (!started) { controller.enqueue({ type: "start" }); started = true; }
+        if (!started) {
+          controller.enqueue({ type: "start" });
+          started = true;
+        }
         for (const id of openText) controller.enqueue({ type: "text-end", id });
         for (const id of openReasoning) controller.enqueue({ type: "reasoning-end", id });
-        openText.clear(); openReasoning.clear();
+        openText.clear();
+        openReasoning.clear();
         const id = "stocky-educational-fallback";
         controller.enqueue({ type: "text-start", id });
         controller.enqueue({ type: "text-delta", id, delta: `\n\n${text}` });
@@ -21,11 +29,17 @@ export function recoverStream(source: ReadableStream<UIMessageChunk>, recovery: 
       };
       try {
         const next = await reader.read();
-        if (next.done) { controller.close(); return; }
+        if (next.done) {
+          controller.close();
+          return;
+        }
         const chunk = next.value;
         if (chunk.type === "error") {
           const text = recovery();
-          if (text && !recovered) { emitRecovery(text); return; }
+          if (text && !recovered) {
+            emitRecovery(text);
+            return;
+          }
         }
         if (chunk.type === "start") started = true;
         if (chunk.type === "text-start") openText.add(chunk.id);
@@ -35,10 +49,15 @@ export function recoverStream(source: ReadableStream<UIMessageChunk>, recovery: 
         controller.enqueue(chunk);
       } catch (error) {
         const text = recovery();
-        if (text && !recovered) { emitRecovery(text); controller.enqueue({ type: "finish", finishReason: "stop" }); controller.close(); }
-        else controller.error(error);
+        if (text && !recovered) {
+          emitRecovery(text);
+          controller.enqueue({ type: "finish", finishReason: "stop" });
+          controller.close();
+        } else controller.error(error);
       }
     },
-    cancel(reason) { return reader.cancel(reason); },
+    cancel(reason) {
+      return reader.cancel(reason);
+    },
   });
 }
