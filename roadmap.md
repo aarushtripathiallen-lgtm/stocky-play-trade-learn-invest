@@ -11,3 +11,5 @@
 - [x] Searchable A–Z financial glossary with six categories and 60 static entries.
 - [x] Term detail pages, related-term navigation, and Learning Centre / Tutor links.
 - [x] Glossary filtering, route, integration and content tests.
+# Project maintenance
+- [ ] Rotate the project's LOVABLE_API_KEY at the owner's request.
