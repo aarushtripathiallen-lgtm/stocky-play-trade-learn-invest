@@ -1,3 +1,4 @@
+
 export const FINANCE_ONLY_REFUSAL =
   "Sorry, I can only answer questions related to the stock markets, trading, and financial education.";
 
@@ -23,7 +24,7 @@ export const REFUSALS: Record<string, string> = {
   বাংলা:
     "দুঃখিত, আমি শুধুমাত্র শেয়ার বাজার, ট্রেডিং এবং আর্থিক শিক্ষা সম্পর্কিত প্রশ্নের উত্তর দিতে পারি।",
   தமிழ்:
-    "மன்னிக்கவும், பங்குச் சந்தை, வர்த்தகம் மற்றும் நிதிக் கல்வி தொடர்பான கேள்விகளுக்கு மட்டுமே என்னால் பதிலளிக்க முடியும்.",
+    "மன்னிக்கவும், பங்குச் சந்தை, வர்த்தகம் மற்றும் நிதிக் கல்வி தொடர்பான கேள்விகளுக்கு மட்டுமே என்னால் பதிலளிக்க முடியும்।",
 };
 
 export const refusalFor = (language?: string) =>
@@ -158,7 +159,6 @@ const FINANCE_TERMS = [
   "roi",
   "cagr",
   "eps",
-  "p/e",
   "target price",
   "scenario",
   "dcf",
@@ -182,6 +182,22 @@ const FINANCE_TERMS = [
   "google",
   "alphabet",
   "meta",
+  "samsung",
+
+  // Market analysis and sentiment questions
+  "market sentiment",
+  "market analysis",
+  "market outlook",
+  "market trend",
+  "market conditions",
+  "market movement",
+  "market performance",
+  "market breadth",
+  "bullish",
+  "bearish",
+  "price action",
+  "sector rotation",
+
   // Spanish / Portuguese / French / German / Swahili (common roots)
   "acci",
   "bolsa",
@@ -205,6 +221,7 @@ const FINANCE_TERMS = [
   "hisa",
   "fedha",
   "soko",
+
   // Hindi / Japanese / Chinese / Arabic / Bengali / Tamil
   "शेयर",
   "बाज़ार",
@@ -280,6 +297,7 @@ const STOP = new Set([
   "NO",
   "SO",
 ]);
+
 const NAMES: Record<string, string> = {
   nvidia: "NVDA",
   apple: "AAPL",
@@ -297,20 +315,82 @@ const NAMES: Record<string, string> = {
   toyota: "7203.T",
   sony: "6758.T",
   bitcoin: "BTC-USD",
+  samsung: "005930.KS",
 };
+
+/** Commonly supported stock symbols, including symbols entered without company names. */
+const KNOWN_TICKERS = new Set([
+  ...Object.values(NAMES).map((ticker) => ticker.toUpperCase()),
+
+  // Major US-listed companies
+  "AAPL",
+  "MSFT",
+  "NVDA",
+  "TSLA",
+  "AMZN",
+  "GOOGL",
+  "GOOG",
+  "META",
+  "NFLX",
+  "AMD",
+  "INTC",
+  "ORCL",
+  "AVGO",
+  "QCOM",
+  "CRM",
+  "IBM",
+  "ADBE",
+  "CSCO",
+  "JPM",
+  "BAC",
+  "WMT",
+  "COST",
+  "KO",
+  "PEP",
+  "DIS",
+  "NKE",
+  "V",
+  "MA",
+  "SPY",
+  "QQQ",
+
+  // Major Indian-listed symbols
+  "RELIANCE.NS",
+  "INFY.NS",
+  "TCS.NS",
+  "HDFCBANK.NS",
+  "ICICIBANK.NS",
+  "SBIN.NS",
+  "TATAMOTORS.NS",
+  "TATASTEEL.NS",
+  "ITC.NS",
+  "BHARTIARTL.NS",
+  "NIFTY",
+  "SENSEX",
+]);
 
 /** Ticker symbols mentioned in a message (e.g. NVDA, $AAPL, RELIANCE.NS, ^NSEI, or company names). */
 export function extractTickers(text: string, max = 3): string[] {
   const found = new Set<string>();
-  for (const m of text.matchAll(/(?:\$|\^)?\b[A-Z][A-Z0-9]{0,9}(?:[.\-=][A-Z]{1,4})?\b/g)) {
+
+  for (const m of text.matchAll(
+    /(?:\$|\^)?\b[A-Z][A-Z0-9]{0,9}(?:[.\-=][A-Z]{1,4})?\b/g,
+  )) {
     const raw = m[0];
     const sym = raw.replace(/^\$/, "");
-    const hasSuffix = /[.\-=]/.test(sym) || raw.startsWith("$") || raw.startsWith("^");
+    const hasSuffix =
+      /[.\-=]/.test(sym) || raw.startsWith("$") || raw.startsWith("^");
+
     if (!hasSuffix && (sym.length < 2 || STOP.has(sym))) continue;
     found.add(sym);
   }
+
   const lower = text.toLowerCase();
-  for (const [n, t] of Object.entries(NAMES)) if (lower.includes(n)) found.add(t);
+
+  for (const [name, ticker] of Object.entries(NAMES)) {
+    if (lower.includes(name)) found.add(ticker);
+  }
+
   return [...found].slice(0, max);
 }
 
@@ -323,16 +403,47 @@ export function classifyTopic(value: string): TopicVerdict {
     .replace(/[!?.,;:¡¿。！？、]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+
   if (!q) return "off-topic";
+
   const words = q.split(" ");
-  const isGreeting = GREETINGS.some((g) => q === g || (q.startsWith(`${g} `) && words.length <= 4));
-  if (FINANCE_TERMS.some((term) => q.includes(term))) return "finance";
-  if (
-    /(?:^|\s)[$^][a-z]{1,10}|\b[a-z0-9]{1,12}\.(ns|bo|l|t|pa|as|hk|de)\b|\b[a-z]{2,5}-usd\b/.test(q)
-  )
+
+  const isGreeting = GREETINGS.some(
+    (greeting) =>
+      q === greeting ||
+      (q.startsWith(`${greeting} `) && words.length <= 4),
+  );
+
+  // Accept financial terms and market-analysis questions.
+  if (FINANCE_TERMS.some((term) => q.includes(term))) {
     return "finance";
+  }
+
+  // Accept known ticker symbols on their own, for example:
+  // MSFT, AAPL, NVDA, TSLA, RELIANCE.NS.
+  const tickerTokens =
+    q.match(/[a-z][a-z0-9]{0,9}(?:[.-][a-z]{1,4})?/g) ?? [];
+
+  if (
+    tickerTokens.some((token) => KNOWN_TICKERS.has(token.toUpperCase()))
+  ) {
+    return "finance";
+  }
+
+  // Accept explicitly prefixed tickers, exchange-listed symbols,
+  // and common cryptocurrency pairs.
+  if (
+    /(?:^|\s)[$^][a-z]{1,10}|\b[a-z0-9]{1,12}\.(ns|bo|l|t|pa|as|hk|de)\b|\b[a-z]{2,5}-usd\b/.test(
+      q,
+    )
+  ) {
+    return "finance";
+  }
+
   if (isGreeting) return "greeting";
+
   return "off-topic";
 }
 
-export const isFinanceQuestion = (value: string) => classifyTopic(value) !== "off-topic";
+export const isFinanceQuestion = (value: string) =>
+  classifyTopic(value) !== "off-topic";
