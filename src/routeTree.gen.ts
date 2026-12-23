@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as MarketsRouteImport } from './routes/markets'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as NewsRouteImport } from './routes/news'
@@ -20,6 +21,7 @@ import { Route as TutorRouteImport } from './routes/tutor'
 import { Route as UnderTheHoodRouteImport } from './routes/under-the-hood'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiTranslateRouteImport } from './routes/api/translate'
 import { Route as GlossaryIndexRouteImport } from './routes/glossary.index'
 import { Route as GlossarySlugRouteImport } from './routes/glossary.$slug'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
@@ -33,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketsRoute = MarketsRouteImport.update({
@@ -81,6 +88,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTranslateRoute = ApiTranslateRouteImport.update({
+  id: '/api/translate',
+  path: '/api/translate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GlossaryIndexRoute = GlossaryIndexRouteImport.update({
   id: '/glossary/',
   path: '/glossary/',
@@ -105,6 +117,7 @@ const LearnSlugRoute = LearnSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
   '/markets': typeof MarketsRoute
   '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
@@ -114,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/translate': typeof ApiTranslateRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/glossary/': typeof GlossaryIndexRoute
@@ -122,6 +136,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
   '/markets': typeof MarketsRoute
   '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
@@ -131,6 +146,7 @@ export interface FileRoutesByTo {
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/translate': typeof ApiTranslateRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/glossary': typeof GlossaryIndexRoute
@@ -140,6 +156,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
   '/markets': typeof MarketsRoute
   '/mcp': typeof McpRoute
   '/news': typeof NewsRoute
@@ -149,6 +166,7 @@ export interface FileRoutesById {
   '/under-the-hood': typeof UnderTheHoodRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/translate': typeof ApiTranslateRoute
   '/glossary/$slug': typeof GlossarySlugRoute
   '/learn/$slug': typeof LearnSlugRoute
   '/glossary/': typeof GlossaryIndexRoute
@@ -159,6 +177,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/auth'
     | '/markets'
     | '/mcp'
     | '/news'
@@ -168,6 +187,7 @@ export interface FileRouteTypes {
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/api/translate'
     | '/glossary/$slug'
     | '/learn/$slug'
     | '/glossary/'
@@ -176,6 +196,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/auth'
     | '/markets'
     | '/mcp'
     | '/news'
@@ -185,6 +206,7 @@ export interface FileRouteTypes {
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/api/translate'
     | '/glossary/$slug'
     | '/learn/$slug'
     | '/glossary'
@@ -193,6 +215,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/auth'
     | '/markets'
     | '/mcp'
     | '/news'
@@ -202,6 +225,7 @@ export interface FileRouteTypes {
     | '/under-the-hood'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
+    | '/api/translate'
     | '/glossary/$slug'
     | '/learn/$slug'
     | '/glossary/'
@@ -211,6 +235,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AuthRoute: typeof AuthRoute
   MarketsRoute: typeof MarketsRoute
   McpRoute: typeof McpRoute
   NewsRoute: typeof NewsRoute
@@ -220,6 +245,7 @@ export interface RootRouteChildren {
   UnderTheHoodRoute: typeof UnderTheHoodRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiTranslateRoute: typeof ApiTranslateRoute
   GlossarySlugRoute: typeof GlossarySlugRoute
   LearnSlugRoute: typeof LearnSlugRoute
   GlossaryIndexRoute: typeof GlossaryIndexRoute
@@ -240,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/markets': {
@@ -305,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/translate': {
+      id: '/api/translate'
+      path: '/api/translate'
+      fullPath: '/api/translate'
+      preLoaderRoute: typeof ApiTranslateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/glossary/': {
       id: '/glossary/'
       path: '/glossary'
@@ -339,6 +379,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AuthRoute: AuthRoute,
   MarketsRoute: MarketsRoute,
   McpRoute: McpRoute,
   NewsRoute: NewsRoute,
@@ -349,6 +390,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiTranslateRoute: ApiTranslateRoute,
   GlossarySlugRoute: GlossarySlugRoute,
   LearnSlugRoute: LearnSlugRoute,
   GlossaryIndexRoute: GlossaryIndexRoute,
