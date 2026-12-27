@@ -141,31 +141,54 @@ const NEWS_TICKERS = [
 const NEWS_PILLS = ["All News", "Bullish", "Bearish", "Neutral", "High Impact"] as const;
 const impactW = { High: 90, Medium: 60, Low: 30 } as const;
 
+
 export function NewsHub() {
   const [symbol, setSymbol] = useState("NVDA");
-  const [pill, setPill] = useState<(typeof NEWS_PILLS)[number]>("All News");
+  const [pill, setPill] =
+    useState<(typeof NEWS_PILLS)[number]>("All News");
+
   const fetchNews = useServerFn(getScoredNews);
+
   const q = useQuery({
     queryKey: ["news", symbol],
+
     queryFn: () => fetchNews({ data: { symbol } }),
+
+    staleTime: 30_000,
+
+    retry: false,
+
     refetchInterval: 60_000,
+
+    refetchIntervalInBackground: false,
   });
+
   const all = q.data?.items ?? [];
+
   const items = all.filter(
     (n) =>
       pill === "All News" ||
       n.sentiment === pill ||
       (pill === "High Impact" && n.impact === "High"),
   );
-  const avg = all.length ? all.reduce((a, n) => a + n.score, 0) / all.length : 0;
-  const mood = avg > 0.15 ? "Bullish" : avg < -0.15 ? "Bearish" : "Neutral";
+
+  const avg = all.length
+    ? all.reduce((a, n) => a + n.score, 0) / all.length
+    : 0;
+
+  const mood =
+    avg > 0.15 ? "Bullish" :
+    avg < -0.15 ? "Bearish" :
+    "Neutral";
+
   return (
     <section id="news" className="mx-auto max-w-7xl px-6 py-24">
       <SectionHead
         eyebrow="News & Sentiment · NLP Engine"
         title="AI News Sentiment & Impact Scoring"
-        sub="Live headlines from Yahoo Finance, scored by AI for sentiment (−1 to +1) and market impact. Refreshes every 60 seconds."
+        sub="Live headlines from Yahoo Finance, scored by AI for sentiment (-1 to +1) and market impact. Refreshes every 60 seconds."
       />
+
       <div className="mb-6 grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -173,65 +196,129 @@ export function NewsHub() {
               <button
                 key={t}
                 onClick={() => setSymbol(t)}
-                className={`rounded-lg px-3 py-1.5 font-mono text-xs transition ${symbol === t ? "bg-primary text-primary-foreground" : "glass hover:border-primary/40"}`}
+                className={`rounded-lg px-3 py-1.5 font-mono text-xs transition ${
+                  symbol === t
+                    ? "bg-primary text-primary-foreground"
+                    : "glass hover:border-primary/40"
+                }`}
               >
                 {t}
               </button>
             ))}
+
             <button
               onClick={() => q.refetch()}
               disabled={q.isFetching}
               className="ml-auto inline-flex items-center gap-2 rounded-lg border border-primary/40 px-3 py-1.5 text-xs text-primary transition hover:bg-primary/10 disabled:opacity-60"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${q.isFetching ? "animate-spin" : ""}`} /> Refresh
-              News Feed
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${
+                  q.isFetching ? "animate-spin" : ""
+                }`}
+              />
+              Refresh News Feed
             </button>
           </div>
+
           <div className="flex flex-wrap gap-2">
             {NEWS_PILLS.map((p) => (
               <button
                 key={p}
                 onClick={() => setPill(p)}
-                className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${pill === p ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
+                className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${
+                  pill === p
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
               >
                 {p}
               </button>
             ))}
           </div>
         </div>
+
         <div className="glass p-5" aria-live="polite">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Overall {symbol} sentiment</span>
-            <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${tone[mood]}`}>
+
+            <span
+              className={`rounded-full border px-2.5 py-0.5 font-semibold ${tone[mood]}`}
+            >
               {mood}
             </span>
           </div>
+
           <div className="mt-3 font-mono text-3xl font-bold">
-            <CountUp value={avg} format={(n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}`} />
+            <CountUp
+              value={avg}
+              format={(n) =>
+                `${n >= 0 ? "+" : ""}${n.toFixed(2)}`
+              }
+            />
           </div>
+
           <div className="relative mt-3 h-2 rounded-full bg-gradient-to-r from-bear via-neutral to-bull">
             <span
               className="absolute top-1/2 h-4 w-1.5 -translate-y-1/2 rounded bg-foreground shadow transition-all duration-700"
-              style={{ left: `calc(${((avg + 1) / 2) * 100}% - 3px)` }}
+              style={{
+                left: `calc(${((avg + 1) / 2) * 100}% - 3px)`,
+              }}
             />
           </div>
+
           <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground">
-            <span>−1 Bearish</span>
+            <span>-1 Bearish</span>
             <span>+1 Bullish</span>
           </div>
         </div>
       </div>
-      {q.data?.error && (
-        <p className="mb-4 text-xs text-neutral">
-          {q.data.error} Scores shown as Neutral until AI scoring returns.
+
+      {/* Initial loading */}
+      {q.isLoading && (
+        <p className="text-sm text-muted-foreground">
+          Loading live headlines and AI scores…
         </p>
       )}
-      {q.isLoading && (
-        <p className="text-sm text-muted-foreground">Loading live headlines and AI scores…</p>
+
+      {/* Background refresh */}
+      {q.isFetching && !q.isLoading && (
+        <p className="mb-4 text-xs text-muted-foreground">
+          Updating news...
+        </p>
       )}
-      {!q.isLoading && items.length === 0 && (
-        <p className="text-sm text-muted-foreground">No headlines match this filter.</p>
+
+      {/* Network or server error */}
+      {q.isError && (
+        <p
+          role="alert"
+          className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm"
+        >
+          Unable to load live headlines right now.
+          Please check your connection and use Refresh News Feed to try again.
+        </p>
       )}
+
+      {/* Partial success: headlines loaded, AI scoring failed */}
+      {q.data?.error && (
+        <p
+          role="status"
+          className="mb-4 rounded-lg border border-border p-4 text-sm text-neutral"
+        >
+          {q.data.error}
+        </p>
+      )}
+
+      {/* No results */}
+      {!q.isLoading &&
+        !q.isError &&
+        !q.data?.error &&
+        items.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            No headlines match this filter.
+          </p>
+        )}
+
+      {/* Headlines */}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {items.map((n, i) => (
           <article
@@ -249,25 +336,35 @@ export function NewsHub() {
                   minute: "2-digit",
                 })}
               </span>
+
               <span
                 className={`shrink-0 rounded-full border px-2.5 py-0.5 font-semibold ${tone[n.sentiment]}`}
               >
                 {n.sentiment}
               </span>
             </div>
+
             <h3 className="mt-4 font-semibold leading-snug">
-              <a href={n.link} target="_blank" rel="noreferrer" className="hover:text-primary">
+              <a
+                href={n.link}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-primary"
+              >
                 {n.title}
               </a>
             </h3>
+
             <div className="mt-5">
               <div className="mb-1.5 flex justify-between font-mono text-xs text-muted-foreground">
                 <span>Impact · {n.impact}</span>
+
                 <span className="text-foreground">
                   score {n.score >= 0 ? "+" : ""}
                   {n.score.toFixed(2)}
                 </span>
               </div>
+
               <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
                   className={`h-full rounded-full transition-all duration-700 ${bar[n.sentiment]}`}
