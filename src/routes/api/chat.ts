@@ -13,6 +13,106 @@ import {
 } from "@/lib/finance-guardrails";
 import { educationalFallback } from "@/lib/ai/educational-fallback";
 
+const SUPPORTED_LANGUAGES = [
+  "English",
+  "हिन्दी",
+  "Hinglish",
+  "Español",
+  "Français",
+  "Deutsch",
+  "日本語",
+  "中文",
+  "العربية",
+  "Português",
+  "Kiswahili",
+  "বাংলা",
+  "தமிழ்",
+];
+
+function getSelectedLanguage(language?: string) {
+  return language && SUPPORTED_LANGUAGES.includes(language)
+    ? language
+    : "English";
+}
+
+function getRefusal(language: string) {
+  if (language === "Hinglish") {
+    return "Sorry, main sirf stock market, trading aur financial education se jude questions mein help kar sakta hoon.";
+  }
+
+  return refusalFor(language);
+}
+
+function getLanguageInstructions(language: string) {
+  if (language === "Hinglish") {
+    return `
+HINGLISH LANGUAGE MODE — VERY IMPORTANT:
+
+Write every part of your response in simple, natural Hinglish.
+
+- Use everyday Hindi written ONLY in Roman/English letters.
+- Do NOT use Devanagari script.
+- Mix simple Hindi sentences with familiar English words naturally.
+- Keep financial and technical terms in English wherever appropriate:
+  stock, share, market, investment, trading, profit, loss, risk,
+  portfolio, dividend, mutual fund, P/E ratio, RSI, support and resistance.
+- Explain difficult concepts using easy everyday Hindi.
+- Prefer conversational wording such as:
+  "Stock market mein jab kisi company ka share kharida jata hai..."
+  "Iska simple matlab hai..."
+  "Maan lo aapne..."
+  "Dhyan rakhne wali baat ye hai..."
+- Avoid formal, difficult or literary Hindi.
+- Avoid unnecessarily translating common financial terms into Hindi.
+- Keep sentences short and explanations beginner-friendly.
+- Use familiar words that a person with limited financial knowledge can understand.
+- Headings, examples, bullet points and conclusions must also be in Hinglish.
+- Do not switch to English paragraphs.
+- Keep financial figures, formulas, stock tickers and standard technical notation unchanged.
+
+Example of the required style:
+"RSI ek technical indicator hai jo batata hai ki stock zyada buy ho raha hai ya sell. RSI ki value 0 se 100 ke beech hoti hai. Agar RSI 70 se upar ho, toh stock overbought ho sakta hai."
+
+Your entire answer must follow this style.
+`;
+  }
+
+  if (language === "हिन्दी") {
+    return `
+HINDI LANGUAGE MODE:
+
+- Respond entirely in clear, simple Hindi using Devanagari script.
+- Use beginner-friendly everyday Hindi.
+- Keep familiar financial and technical terms in English when that is easier to understand.
+- Avoid difficult, overly formal Hindi.
+- Explain financial concepts with short sentences and simple examples.
+- Keep financial figures, formulas and stock tickers unchanged.
+`;
+  }
+
+  if (language === "English") {
+    return `
+ENGLISH LANGUAGE MODE:
+
+- Respond entirely in clear, simple English.
+- Explain financial concepts for beginners.
+- Use short sentences and practical examples.
+- Avoid unnecessary jargon.
+`;
+  }
+
+  return `
+LANGUAGE MODE:
+
+- Respond entirely in ${language}.
+- Use natural, fluent and beginner-friendly language.
+- Use the appropriate writing system for that language.
+- Keep financial figures, formulas, stock tickers and standard financial terms accurate.
+- Explain difficult concepts simply, using short sentences and practical examples.
+- Do not switch to English unless a standard financial or technical term is clearer in English.
+`;
+}
+
 function createTextResponse(text: string) {
   const stream = createUIMessageStream({
     execute: ({ writer }) => {
@@ -83,6 +183,9 @@ export const Route = createFileRoute("/api/chat")({
           context?: string;
         };
 
+        const selectedLanguage = getSelectedLanguage(language);
+        const refusal = getRefusal(selectedLanguage);
+
         const latestUserMessage =
           [...messages]
             .reverse()
@@ -92,7 +195,7 @@ export const Route = createFileRoute("/api/chat")({
             .join(" ") ?? "";
 
         if (!isFinanceQuestion(latestUserMessage)) {
-          return createTextResponse(refusalFor(language));
+          return createTextResponse(refusal);
         }
 
         const { createResponsesCall } = await import(
@@ -125,19 +228,34 @@ You HAVE live, verified market data in this payload. Use it as ground truth for 
 The user mentioned ${tickers.join(", ")} but no live data could be retrieved; say so briefly and teach the concept using clearly labelled assumptions.`
             : "";
 
+        const languageInstructions =
+          getLanguageInstructions(selectedLanguage);
+
         const system = `You are Stocky AI Assistant, a professional financial and stock-market tutor for beginner retail investors on an educational paper-trading platform aligned with UN SDG-8 (financial inclusion).
 
 You may answer only questions about stocks, trading, investing, economics, personal finance, or financial literacy.
 
-If the user simply greets you (e.g. Hi, Hello, Bonjour, Hola, Namaste), reply in the language of that greeting with a warm, professional two-sentence introduction of yourself as Stocky AI Assistant and suggest two finance topics they could ask about.
+LANGUAGE REQUIREMENT — HIGHEST PRIORITY:
+${languageInstructions}
 
-For every other non-financial topic (politics, general knowledge, entertainment, coding, etc.), reply with exactly: "${refusalFor(language)}"
+Apply the selected language to every part of your response, including:
+- Greetings and introductions.
+- Headings and subheadings.
+- Explanations and examples.
+- Tables and their descriptions.
+- Conclusions and disclaimers.
+- Any error or limitation messages.
+
+Do not answer in English merely because the user's question was written in English. The selected response language determines your output language.
+
+If the user simply greets you (e.g. Hi, Hello, Bonjour, Hola, Namaste), reply in the selected response language with a warm, professional two-sentence introduction of yourself as Stocky AI Assistant and suggest two finance topics they could ask about.
+
+For every other non-financial topic (politics, general knowledge, entertainment, coding, etc.), reply with exactly this refusal message:
+"${refusal}"
 
 Explain financial concepts simply, use short paragraphs and bullet points, and give small examples. Never give personalised investment advice; remind users that this is education when relevant.
 
-Always reply in ${language || "English"}.
-
-DATA ATTRIBUTION:
+FINANCIAL DATA ATTRIBUTION:
 - Figures taken from the verified Yahoo Finance payload must be tagged [🟢 LIVE: yfinance].
 - Figures derived through calculations must be tagged [⚡ CALCULATED].
 - Hypothetical, fictional or illustrative example figures must be tagged [🎯 SCENARIO ASSUMPTION].
@@ -175,7 +293,7 @@ What the user currently sees on screen (simulated data): ${context || "n/a"}${li
 
             return (
               educationalFallback(latestUserMessage, {
-                ...(language ? { language } : {}),
+                language: selectedLanguage,
                 liveAvailable: false,
               }) +
               (error instanceof Error

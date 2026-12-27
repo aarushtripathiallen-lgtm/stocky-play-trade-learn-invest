@@ -1,0 +1,49 @@
+STOCKY HERO INTEGRATION
+=======================
+
+1) Add Three.js to the project (run from the project root):
+   bun add three
+
+2) Put the downloaded, licensed Bull Family GLB model here:
+   public/models/bull-family-brown.glb
+
+   The React code loads it at:
+   /models/bull-family-brown.glb
+
+   The GLB needs the animation clips named Run Aggressive (or Run), Attack,
+   Hit Left and Hit Right. The Bull Family model listing describes those clips.
+
+3) Copy Hero.tsx into:
+   src/components/stocky/Hero.tsx
+
+4) Update src/components/stocky/Sections.tsx:
+   - Add this export after the imports:
+       export { Hero } from "./Hero";
+   - Remove the old export function Hero() { ... } block, from the HERO
+     section comment down to immediately before the LIVE TICKER comment.
+   - Change the React import to:
+       import { useState, type FormEvent } from "react";
+   - Remove:
+       import { animate, stagger } from "animejs";
+   - Remove ArrowRight from the lucide-react import list (the new Hero imports it itself).
+   - Keep the other imports; the remaining sections still use them.
+
+5) Append the complete contents of stocky-hero-background.css to the END of
+   src/index.css. Do not replace the existing CSS file with this smaller patch.
+
+6) Start the app:
+   bun run dev
+
+   If the bull model is not found, check that the file is exactly named
+   bull-family-brown.glb and is inside public/models/.
+
+MODEL / LICENSE NOTE
+--------------------
+The model used for this implementation is "Bull Family – Realistic Rigged &
+Animated Bull (4 Color Variants)" by KasitStudio on Fab. Check the current
+price and license terms on the product page before downloading/using it.
+The model is not bundled in these code files.
+
+The scene clones one downloaded model into two colour-tinted bulls (cool blue
+and warm gold). Their movement is controlled in the scene; their gait and
+attack/head-thrust are played from the model's own animation clips.

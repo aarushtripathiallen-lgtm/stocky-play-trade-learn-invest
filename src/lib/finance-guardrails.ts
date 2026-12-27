@@ -25,6 +25,8 @@ export const REFUSALS: Record<string, string> = {
     "দুঃখিত, আমি শুধুমাত্র শেয়ার বাজার, ট্রেডিং এবং আর্থিক শিক্ষা সম্পর্কিত প্রশ্নের উত্তর দিতে পারি।",
   தமிழ்:
     "மன்னிக்கவும், பங்குச் சந்தை, வர்த்தகம் மற்றும் நிதிக் கல்வி தொடர்பான கேள்விகளுக்கு மட்டுமே என்னால் பதிலளிக்க முடியும்।",
+  Hinglish:
+    "Sorry, main sirf stock market, trading aur financial education se jude questions mein help kar sakta hoon.",
 };
 
 export const refusalFor = (language?: string) =>
@@ -221,7 +223,23 @@ const FINANCE_TERMS = [
   "hisa",
   "fedha",
   "soko",
-
+  // Hinglish / Roman Hindi
+  "share bazaar",
+  "share market",
+  "nivesh",
+  "bajaar",
+  "bazaar",
+  "munafa",
+  "nuksan",
+  "kharid",
+  "khareed",
+  "bechna",
+  "paise lagana",
+  "paisa",
+  "bachat",
+  "kamai",
+  "karza",
+  "byaj",
   // Hindi / Japanese / Chinese / Arabic / Bengali / Tamil
   "शेयर",
   "बाज़ार",
