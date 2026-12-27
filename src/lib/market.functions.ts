@@ -188,12 +188,23 @@ async function scoreHeadlines(
     return result.output.items;
   } catch (primaryError) {
     // Use the backup only for retryable API failures.
-    if (
-      !APICallError.isInstance(primaryError) ||
-      !primaryError.isRetryable
-    ) {
-      throw primaryError;
-    }
+    const errorName =
+  typeof primaryError === "object" &&
+  primaryError !== null &&
+  "name" in primaryError
+    ? String(primaryError.name)
+    : "";
+
+const isTimeout =
+  errorName === "TimeoutError" || errorName === "AbortError";
+
+const isRetryableApiError =
+  APICallError.isInstance(primaryError) &&
+  primaryError.isRetryable;
+
+if (!isTimeout && !isRetryableApiError) {
+  throw primaryError;
+}
 
     console.warn(
       `Primary Gemini model failed for ${symbol}. Trying backup model.`,
