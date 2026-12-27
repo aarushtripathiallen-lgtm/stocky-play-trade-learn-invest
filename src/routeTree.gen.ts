@@ -19,6 +19,7 @@ import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as SandboxRouteImport } from './routes/sandbox'
 import { Route as TutorRouteImport } from './routes/tutor'
 import { Route as UnderTheHoodRouteImport } from './routes/under-the-hood'
+import { Route as WatchlistRouteImport } from './routes/watchlist'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTranslateRouteImport } from './routes/api/translate'
@@ -77,6 +78,11 @@ const UnderTheHoodRoute = UnderTheHoodRouteImport.update({
   path: '/under-the-hood',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WatchlistRoute = WatchlistRouteImport.update({
+  id: '/watchlist',
+  path: '/watchlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
+  '/watchlist': typeof WatchlistRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
   '/api/translate': typeof ApiTranslateRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
+  '/watchlist': typeof WatchlistRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
   '/api/translate': typeof ApiTranslateRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/sandbox': typeof SandboxRoute
   '/tutor': typeof TutorRoute
   '/under-the-hood': typeof UnderTheHoodRoute
+  '/watchlist': typeof WatchlistRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/chat': typeof ApiChatRoute
   '/api/translate': typeof ApiTranslateRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
+    | '/watchlist'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
     | '/api/translate'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
+    | '/watchlist'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
     | '/api/translate'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/sandbox'
     | '/tutor'
     | '/under-the-hood'
+    | '/watchlist'
     | '/.well-known/oauth-protected-resource'
     | '/api/chat'
     | '/api/translate'
@@ -243,6 +255,7 @@ export interface RootRouteChildren {
   SandboxRoute: typeof SandboxRoute
   TutorRoute: typeof TutorRoute
   UnderTheHoodRoute: typeof UnderTheHoodRoute
+  WatchlistRoute: typeof WatchlistRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
@@ -324,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnderTheHoodRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/watchlist': {
+      id: '/watchlist'
+      path: '/watchlist'
+      fullPath: '/watchlist'
+      preLoaderRoute: typeof WatchlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -387,6 +407,7 @@ const rootRouteChildren: RootRouteChildren = {
   SandboxRoute: SandboxRoute,
   TutorRoute: TutorRoute,
   UnderTheHoodRoute: UnderTheHoodRoute,
+  WatchlistRoute: WatchlistRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiChatRoute: ApiChatRoute,

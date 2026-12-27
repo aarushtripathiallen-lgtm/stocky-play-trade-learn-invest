@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { NewsHub } from "@/components/stocky/Sections";
+import { NewsHub } from "@/components/stocky/NewsHub";
 
 export const Route = createFileRoute("/news")({
   head: () => ({
@@ -8,17 +8,21 @@ export const Route = createFileRoute("/news")({
       {
         name: "description",
         content:
-          "Financial headlines scored Bullish, Bearish or Neutral with quantitative impact scores and topic filters.",
+          "Search financial headlines across stocks, indices, commodities and cryptocurrencies with AI sentiment and impact scoring.",
       },
       { property: "og:title", content: "News & Sentiment — STOCKY AI" },
       {
         property: "og:description",
         content:
-          "Financial headlines scored Bullish, Bearish or Neutral with quantitative impact scores and topic filters.",
+          "Search financial headlines across stocks, indices, commodities and cryptocurrencies with AI sentiment and impact scoring.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: NewsHub,
+  component: NewsPage,
 });
+
+function NewsPage() {
+  return <NewsHub />;
+}

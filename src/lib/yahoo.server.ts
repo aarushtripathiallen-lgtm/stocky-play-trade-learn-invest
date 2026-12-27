@@ -205,6 +205,8 @@ const RANGES: Record<string, [string, string]> = {
   "1W": ["5d", "30m"],
   "1M": ["1mo", "1d"],
   "1Y": ["1y", "1d"],
+  "5Y": ["5y", "1wk"],
+  "ALL": ["max", "1mo"],
 };
 
 export async function fetchHistory(symbol: string, tf: string) {
@@ -298,11 +300,9 @@ export type RawNews = {
   summary: string;
 };
 
-export async function fetchNews(
-  symbol: string,
-): Promise<RawNews[]> {
+async function searchYahooNews(query: string): Promise<RawNews[]> {
   const j = (await getJson(
-    `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(symbol)}&newsCount=8&quotesCount=0`,
+    `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&newsCount=8&quotesCount=0`,
   )) as {
     news?: {
       uuid: string;
@@ -322,4 +322,104 @@ export async function fetchNews(
     time: n.providerPublishTime * 1000,
     summary: n.summary ?? "",
   }));
+}
+
+export async function fetchNews(
+  symbol: string,
+): Promise<RawNews[]> {
+  let primaryError: unknown;
+
+  // First, search using the exact ticker or asset symbol.
+  try {
+    const primary = await searchYahooNews(symbol);
+
+    if (primary.length > 0) {
+      return primary;
+    }
+  } catch (error) {
+    primaryError = error;
+  }
+
+  // If no headlines are found, resolve the readable asset name.
+  let assetName = "";
+
+  try {
+    const meta = await chartMeta(symbol);
+    assetName = meta.name.trim();
+  } catch {
+    // Continue with the original search result.
+  }
+
+  if (
+    assetName &&
+    assetName.toUpperCase() !== symbol.trim().toUpperCase()
+  ) {
+    try {
+      return await searchYahooNews(assetName);
+    } catch (fallbackError) {
+      if (primaryError) {
+        throw primaryError;
+      }
+
+      throw fallbackError;
+    }
+  }
+
+  if (primaryError) {
+    throw primaryError;
+  }
+
+  return [];
+}
+
+export type AssetSearchResult = {
+  symbol: string;
+  name: string;
+  exchange: string;
+  assetType: string;
+};
+
+/** Search Yahoo Finance by company name, ticker, or asset name. */
+export async function searchAssets(
+  query: string,
+): Promise<AssetSearchResult[]> {
+  const clean = query.trim();
+
+  if (!clean || clean.length > 80) {
+    return [];
+  }
+
+  const j = (await getJson(
+    `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(clean)}&quotesCount=12&newsCount=0&listsCount=0&enableFuzzyQuery=true`,
+  )) as {
+    quotes?: {
+      symbol?: string;
+      shortname?: string;
+      longname?: string;
+      quoteType?: string;
+      typeDisp?: string;
+      exchDisp?: string;
+      exchange?: string;
+    }[];
+  };
+
+  const seen = new Set<string>();
+
+  return (j.quotes ?? [])
+    .filter((q) => {
+      if (!q.symbol) return false;
+
+      const key = q.symbol.toUpperCase();
+
+      if (seen.has(key)) return false;
+
+      seen.add(key);
+      return true;
+    })
+    .map((q) => ({
+      symbol: q.symbol!,
+      name: q.shortname || q.longname || q.symbol!,
+      exchange: q.exchDisp || q.exchange || "Global",
+      assetType: q.typeDisp || q.quoteType || "Asset",
+    }));
 }

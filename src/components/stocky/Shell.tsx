@@ -136,6 +136,7 @@ const ABOUT_MENU: Mega = [
 const TABS: { label: string; to: string; mega?: Mega }[] = [
   { label: "Dashboard", to: "/" },
   { label: "Markets", to: "/markets", mega: MARKETS_MENU },
+  { label: "Watchlist", to: "/watchlist" },
   { label: "News & Sentiment", to: "/news" },
   { label: "Sandbox", to: "/sandbox" },
   { label: "AI Tutor", to: "/tutor" },
