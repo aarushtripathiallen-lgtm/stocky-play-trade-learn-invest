@@ -1,6 +1,11 @@
 
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { generateText, Output, type LanguageModel } from "ai";
+import {
+  APICallError,
+  generateText,
+  Output,
+  type LanguageModel,
+} from "ai";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -162,19 +167,41 @@ async function scoreHeadlines(
 
   const google = createGoogleGenerativeAI({ apiKey });
 
-  const result = await generateText({
-    model: google("gemini-3.8-flash") as unknown as LanguageModel,
+  const requestScores = (modelId: string) =>
+    generateText({
+      model: google(modelId) as unknown as LanguageModel,
 
-    output: Output.object({ schema: SCORES }),
+      output: Output.object({ schema: SCORES }),
 
-    system: `You are a financial news sentiment engine. For each article about ${symbol}, classify sentiment for the stock (Bullish/Bearish/Neutral), give a score from -1.0 (very bearish) to +1.0 (very bullish), and an impact level (High/Medium/Low) based on market relevance and polarity. Return every id exactly once.`,
+      system: `You are a financial news sentiment engine. For each article about ${symbol}, classify sentiment for the stock (Bullish/Bearish/Neutral), give a score from -1.0 (very bearish) to +1.0 (very bullish), and an impact level (High/Medium/Low) based on market relevance and polarity. Return every id exactly once.`,
 
-    prompt: JSON.stringify(items),
+      prompt: JSON.stringify(items),
 
-    maxRetries: 0,
+      maxRetries: 0,
 
-    abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
-  });
+      abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+    });
 
-  return result.output.items;
+  try {
+    // Primary model
+    const result = await requestScores("gemini-3.8-flash");
+    return result.output.items;
+  } catch (primaryError) {
+    // Use the backup only for retryable API failures.
+    if (
+      !APICallError.isInstance(primaryError) ||
+      !primaryError.isRetryable
+    ) {
+      throw primaryError;
+    }
+
+    console.warn(
+      `Primary Gemini model failed for ${symbol}. Trying backup model.`,
+      primaryError,
+    );
+
+    // Backup model
+    const fallbackResult = await requestScores("gemini-3.5-flash-lite");
+    return fallbackResult.output.items;
+  }
 }
